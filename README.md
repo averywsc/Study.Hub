@@ -1,39 +1,36 @@
-# Student Hub
+# Study.Hub
 
-A study platform built for Year 12 and 13 students preparing for NCEA externals. Combines a subject-organised resource library with a study group finder, built with HTML, CSS, JavaScript, and a PHP/MySQL backend.
+A comprehensive NCEA learning platform for Aotearoa New Zealand secondary school students, integrating achievement standard learning guides, interactive practice, timed exams, Western Springs College / Ngā Puna o Waiōrea NCEA tools, a searchable resource hub, and live study groups.
 
-Live site: https://averywsc.github.io/Study.Hub/index.html
-Live site: https://projectspace.nz/xbbhjgpp/index.html
+Live site: https://averywsc.github.io/Study.Hub/
 
-### Features
-* Resource Library — key notes, past exam papers, and grade exemplars per NCEA standard, sourced from NZQA
-* Group Finder — live database-backed listings with subject/level/mode filters, posted and stored via a PHP/MySQL backend
-* Post and delete your own group listing (via a private token), or manage all listings with an admin login
-* Study Timer — customisable Pomodoro-style focus and break timer, with input validation for boundary and invalid cases
-* Discussion Prompts — subject-specific prompts to guide group study sessions
-* Settings menu — light/dark theme, adjustable text size, and a dyslexic-friendly font option
-* No login required to browse, and the Group Finder collects no unnecessary personal data
+## Platform Features
 
-### File Structure
-* `index.html`: The main landing page with navigation and quick-links.
-* `about.html`: About page explaining the site's purpose and features.
-* `resources.html`: The layout for viewing subjects and study standards.
-* `group-finder.html`: Study group listings, posting form, admin panel, timer, and discussion prompts.
-* `math.html`, `biology.html`, `chemistry.html`, `physics.html`, `english.html`, `history.html`, `geography.html`, `economics.html`: Individual subject pages with standard-specific notes and NZQA links.
-* `css/`: Contains `style.css` for all visual design and layout settings.
-* `js/`: Contains `main.js` for all interactive features (timer, prompts, settings, listings, standards data, admin login).
+- **Student Dashboard (`index.html`)**: NCEA Level selector (Level 1, 2, 3, Scholarship), Continue Learning, purposeful progress metrics, saved and recently visited standards, weak-topic alerts, recommended next steps, 8 core subject shortcuts with progress bars, and student progress JSON export.
+- **Complete NCEA Curriculum (`curriculum.html` & `math.html`..`economics.html`)**: Covers NCEA Level 1 (2024+ current standards plus clearly distinguished historical legacy standards), Level 2, Level 3, and New Zealand Scholarship, automatically enriched with all 106 courses and 357 unique standards from Western Springs College / Ngā Puna o Waiōrea.
+- **Individual Achievement Standard Learning Pages (`standard.html?code=...`)**: Subject-adaptive layout with Overview, Achieved/Merit/Excellence criteria, Guided Learning sections with completion tracking, inline SVG visual diagrams, Formulas or Frameworks, Key Terminology, Worked Examples, inline Topic Practice, Official NZQA Past Papers & Exemplars, and personal Progress tracking.
+- **Practice, Question Bank & Timed Exams (`practice.html`)**: Filterable Study.Hub Practice Question Bank (MCQ, numeric calculations, and rubric self-checked extended responses), Diagnostic Assessments, Adaptive Practice & Honest Topic Mastery, 7 Technique-Based Exam Guides, and Timed Examination Mode with countdown clock, question navigator, review screen, and results history.
+- **Integrated WSCW NCEA Guide (`ncea-guide.html`)**: Full integration of `nceaexp` featuring the WSCW Course & Credits Planner (Years 11 to 13, Springs and Ngā Puna o Waiōrea pathways) with persistent timetable saving, How NCEA Works & N0-E8 Grade Scale Explorer, Certificate Endorsement Simulator, Course Endorsement Tester, University Entrance & Rank Score Calculator, NZ Scholarship guide, Rules & Policies, and Searchable NCEA Glossary.
+- **Group Finder & Western Springs College Campus Spaces (`group-finder.html`)**: Extensible school configuration featuring all 63 verified Western Springs College / Ngā Puna o Waiōrea campus spaces and rooms (Campus Spaces, Ken Havill Centre Levels 1 to 3, Waiōrea Tari / Waioteao Levels 1 to 2), alongside the preserved live PHP/MySQL study group listings, post/delete controls, admin moderation panel, Pomodoro Study Timer, and subject Discussion Prompts.
+- **Resource Hub (`resources.html`)**: 28 verified New Zealand and international educational websites and tools filterable by category, subject, and purpose, plus quick access to Study.Hub subject libraries.
+- **Teacher Studio (`teacher.html`)**: Role-separated local teacher workspace with Class Management, Standard-aligned Assignments, Student Progress Snapshot Analytics, and a Practice Assessment Builder that generates launchable Timed Exam links.
+- **Platform-Wide Search (`Ctrl+K`) & Accessibility Settings**: Instant search across subjects, standards, topics, questions, resources, campus locations, WSCW courses, glossary terms, and pages; Dark Navy & Light themes, Small/Normal/Large text sizing, and OpenDyslexic font toggle.
 
-### Backend
-* Hosted separately on ProjectSpace (`projectspace.nz`), using PHP and a MySQL database.
-* `submit-group.php` — inserts a new group listing and returns a private delete token.
-* `get-listings.php` — returns all current listings as JSON.
-* `delete-group.php` — deletes a listing, requiring either the poster's token or the admin password.
+## Modular Architecture
 
-### Sprint Progress
-* **Sprint 1 (Foundation):** Base pages, layout, and split homepage complete.
-* **Sprint 2 (Content):** Subject pages with resource downloads complete.
-* **Sprint 3 (Tools):** Study timer and discussion prompt bank complete.
-* **Sprint 4 (Community):** Group listings, filters, posting form, accessibility/settings features, and a live database backend with admin/owner delete controls complete.
+All paths are relative for native GitHub Pages compatibility under `/Study.Hub/`:
 
-### Made by
-Avery Beuth :)
+- `css/style.css` — Unified design system (DM Sans, OpenDyslexic, refined Deep Navy dark theme, Light theme parity)
+- `favicon.svg` — Custom Study.Hub brand mark
+- `js/data/` — `wscw-courses.js`, `schools.js`, `resources.js`, `curriculum.js`, `questions.js`
+- `js/core/` — `storage.js`, `search.js`, `shell.js`
+- `js/pages/` — `dashboard.js`, `curriculum-page.js`, `standard-page.js`, `practice-page.js`, `ncea-guide-page.js`, `group-finder-page.js`, `resources-page.js`, `teacher-page.js`
+
+## Backend & Hosting Notes
+
+- Study Group listings connect to the existing PHP/MySQL backend hosted on ProjectSpace (`https://projectspace.nz/xbbhjgpp/`).
+- Student progress, timetable plans, saved standards, and single-device Teacher Studio workspaces persist in `localStorage`. Multi-teacher accounts and cross-device classroom syncing require connecting an authenticated backend (such as Supabase, Firebase, or a school server) because GitHub Pages serves static files.
+
+## Portfolio
+
+https://averybeuth.xyz/

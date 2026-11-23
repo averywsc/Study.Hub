@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WSCW NCEA Guide &amp; Calculators | Study.Hub</title>
+  <meta name="description" content="Integrated Western Springs College &amp; Ngā Puna o Waiōrea NCEA Guide: 106 official courses, credit planner, N0-E8 scale, Certificate and Course Endorsement simulators, UE Rank Score calculator, rules, and glossary." />
+  <meta name="theme-color" content="#0e1420" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="ncea-guide">
+  <div id="appNavbar"></div>
+
+  <main class="container">
+    <header class="page-header header-resources">
+      <h1>WSCW NCEA Guide &amp; Credit Calculators</h1>
+      <p>Plan your Western Springs College and Ngā Puna o Waiōrea subjects across Years 11 to 13, simulate Certificate and Course Endorsements, calculate your University Entrance Rank Score, and explore NCEA rules and terms.</p>
+    </header>
+
+    <div class="practice-tabs-bar" role="tablist" aria-label="NCEA Guide sections">
+      <button type="button" class="guide-tab active" data-view="courses">WSCW Courses</button>
+      <button type="button" class="guide-tab" data-view="basics">How NCEA Works</button>
+      <button type="button" class="guide-tab" data-view="endorsements">Endorsements</button>
+      <button type="button" class="guide-tab" data-view="university">University &amp; Scholarship</button>
+      <button type="button" class="guide-tab" data-view="rules">Rules &amp; Glossary</button>
+      <button type="button" class="guide-tab" data-view="links">NZQA &amp; WSCW Links</button>
+    </div>
+
+    <!-- VIEW 1: WSCW COURSES & CREDITS PLANNER -->
+    <section class="view-panel active" id="view-courses">
+      <div class="year-bar">
+        <div class="segmented" role="group" aria-label="Select year level">
+          <button type="button" class="seg-btn" data-year="y11">Year 11</button>
+          <button type="button" class="seg-btn active" data-year="y12">Year 12 (Level 2)</button>
+          <button type="button" class="seg-btn" data-year="y13">Year 13 (Level 3)</button>
+        </div>
+        <div class="summary-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="loadSampleTimetable">Load Typical Timetable</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearTimetable">Clear Selection</button>
+        </div>
+      </div>
+
+      <div class="pathway-banner" id="yearPathwayBanner"></div>
+
+      <div class="summary-panel" aria-live="polite">
+        <div class="summary-top">
+          <div>
+            <div class="summary-kicker" id="summaryTitle">Your Year 12 (Level 2) Timetable Breakdown</div>
+            <h2 id="summaryHeadline">Loading subjects...</h2>
+          </div>
+          <div class="summary-actions" id="summaryExtraActions"></div>
+        </div>
+
+        <div class="summary-metrics">
+          <div class="metric-tile">
+            <div class="metric-val tabular" id="metricTotal">0</div>
+            <div class="metric-lbl" id="metricTotalLbl">Total credits offered</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-val tabular" id="metricInternal">0</div>
+            <div class="metric-lbl">Internal credits</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-val tabular" id="metricExternal">0</div>
+            <div class="metric-lbl">External credits</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-val tabular" id="metricGoal">0 / 60</div>
+            <div class="metric-lbl" id="metricGoalLbl">Toward NCEA certificate</div>
+          </div>
+        </div>
+
+        <div class="selected-breakdown" id="selectedBreakdown"></div>
+        <div class="summary-verdict" id="summaryVerdict">Select subjects below to calculate your credit total.</div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="courseSearch" class="input" placeholder="Search WSCW subjects or standard codes (English, Biology, Art, Maths, Pāngarau...)" aria-label="Search WSCW subjects" />
+        <select id="facultyFilter" class="select" aria-label="Filter by learning area">
+          <option value="all">All Learning Areas</option>
+        </select>
+        <select id="pathwayFilter" class="select" aria-label="Filter by Year 11 pathway" style="display: none;">
+          <option value="all">All Year 11 Pathways</option>
+          <option value="Springs (2-Year Level 2)">Springs (2-Year Level 2)</option>
+          <option value="Waiōrea (Level 1)">Ngā Puna o Waiōrea (Level 1)</option>
+        </select>
+      </div>
+
+      <div class="course-grid" id="wscwCourseGrid"></div>
+    </section>
+
+    <!-- VIEW 2: HOW NCEA WORKS -->
+    <section class="view-panel" id="view-basics">
+      <div class="section-block" style="margin-top:0;">
+        <h2 class="section-heading">The 60-Credit Rule and WSCW's 3-Year Structure</h2>
+        <p class="muted-note" style="margin-bottom:1.25rem;">To earn NCEA at any level, you need 60 credits at that level (or above) plus the one-off 20-credit Literacy and Numeracy Co-requisite.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag tag-brand" style="margin-bottom:10px;">Year 11 at WSCW</span>
+            <h3>Two Distinct Pathways</h3>
+            <p style="margin-top:8px;"><strong>Springs (Mainstream):</strong> 6 subjects on a 2-year NCEA Level 2 pathway, banking roughly 20 to 30 Level 2 credits early while sitting the Co-requisite.</p>
+            <p style="margin-top:8px;"><strong>Ngā Puna o Waiōrea:</strong> Full NCEA Level 1 certificate (60 Level 1 credits across Pāngarau, Pūtaiao, Te Reo Māori or Te Reo Rangatira, Te Reo Pākehā, and options).</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-brand" style="margin-bottom:10px;">Year 12 (Level 2)</span>
+            <h3>60 Level 2 Credits</h3>
+            <p style="margin-top:8px;">Students take English (or Te Reo Pākehā / ESOL) plus 5 optional subjects (4 options for Waiōrea). Courses offer 14 to 24 credits each.</p>
+            <p style="margin-top:8px;">Level 2 credits banked in Year 11 count automatically toward your 60-credit NCEA Level 2 total.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-brand" style="margin-bottom:10px;">Year 13 (Level 3)</span>
+            <h3>60 Level 3 Credits</h3>
+            <p style="margin-top:8px;">Students choose 5 subjects (English is required if UE Literacy is not yet complete). Entry to most Level 3 courses requires 12 Level 2 credits or HOD approval.</p>
+            <p style="margin-top:8px;">Passing 60 Level 3 credits awards NCEA Level 3, step one for University Entrance.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-heading">The 20-Credit Literacy and Numeracy Co-Requisite</h2>
+        <p class="muted-note" style="margin-bottom:1rem;">Pass this once during secondary school to unlock NCEA Levels 1, 2, and 3. Sat digitally via NZQA CAA windows with unlimited retries.</p>
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag tag-a" style="margin-bottom:8px;">5 Credits</span>
+            <h3>Reading</h3>
+            <p class="muted-note" style="margin:4px 0 8px;">US32403 (English) or US32413 (Te Reo Matatini)</p>
+            <p>Understand everyday written texts, locate key ideas, and evaluate information for reliability and purpose.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-a" style="margin-bottom:8px;">5 Credits</span>
+            <h3>Writing</h3>
+            <p class="muted-note" style="margin:4px 0 8px;">US32405 (English) or US32415 (Te Reo Matatini)</p>
+            <p>Write clear, accurate responses for real-world audiences using sound structure, grammar, and punctuation.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-a" style="margin-bottom:8px;">10 Credits</span>
+            <h3>Numeracy</h3>
+            <p class="muted-note" style="margin:4px 0 8px;">US32406 (Maths) or US32412 (Pāngarau)</p>
+            <p>Apply everyday maths and statistics (percentages, budgets, graphs, measurement, probability) to practical problems.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-heading">Grades and the N0 to E8 External Exam Scale</h2>
+        <p class="muted-note" style="margin-bottom:1rem;">Click any question score below to see how NZQA external exam marking works.</p>
+        <div class="card">
+          <div class="scale-grid" role="group" aria-label="0 to 8 grade scores">
+            <button type="button" class="scale-btn sc-na" data-scale="N0"><span class="scale-code">N0</span><span class="scale-pts">0 pts</span></button>
+            <button type="button" class="scale-btn sc-na" data-scale="N1"><span class="scale-code">N1</span><span class="scale-pts">1 pt</span></button>
+            <button type="button" class="scale-btn sc-na" data-scale="N2"><span class="scale-code">N2</span><span class="scale-pts">2 pts</span></button>
+            <button type="button" class="scale-btn sc-a" data-scale="A3"><span class="scale-code">A3</span><span class="scale-pts">3 pts</span></button>
+            <button type="button" class="scale-btn sc-a" data-scale="A4"><span class="scale-code">A4</span><span class="scale-pts">4 pts</span></button>
+            <button type="button" class="scale-btn sc-m" data-scale="M5"><span class="scale-code">M5</span><span class="scale-pts">5 pts</span></button>
+            <button type="button" class="scale-btn sc-m" data-scale="M6"><span class="scale-code">M6</span><span class="scale-pts">6 pts</span></button>
+            <button type="button" class="scale-btn sc-e active" data-scale="E7"><span class="scale-code">E7</span><span class="scale-pts">7 pts</span></button>
+            <button type="button" class="scale-btn sc-e" data-scale="E8"><span class="scale-code">E8</span><span class="scale-pts">8 pts</span></button>
+          </div>
+          <div class="result-surface" id="scaleExplain">
+            <strong>E7 (Low Excellence, 7 points):</strong> Comprehensive, Excellence-level work on this question with minor slips or a small omission.
+          </div>
+          <p class="muted-note" style="margin-top:12px;">The three question scores add up to a total out of 24. NZQA sets annual Cut Scores (commonly around 0 to 7 = NA, 8 to 13 = A, 14 to 18 = M, 19 to 24 = E).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ENDORSEMENTS -->
+    <section class="view-panel" id="view-endorsements">
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag tag-e" style="margin-bottom:10px;">Whole NCEA Level</span>
+          <h3>1. Certificate Endorsement</h3>
+          <ul class="clean-list">
+            <li><strong>Excellence Endorsement:</strong> 50+ credits at Excellence at that level or above.</li>
+            <li><strong>Merit Endorsement:</strong> 50+ credits at Merit or Excellence combined.</li>
+            <li><strong>Multi-year eligible:</strong> Year 11 Level 2 credits add to Year 12 credits for Level 2 Certificate Endorsement.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag tag-m" style="margin-bottom:10px;">Single Subject</span>
+          <h3>2. Course Endorsement</h3>
+          <ul class="clean-list">
+            <li><strong>14+ Credits Rule:</strong> 14+ credits in one course at Achieved, Merit/Excellence, or Excellence in a single calendar year.</li>
+            <li><strong>3 Internal + 3 External:</strong> Minimum 3 internal and 3 external credits at that grade level (exempt for PE, L3 Visual Art, RE, NZSL).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="tool-card">
+          <div class="tool-head">
+            <div>
+              <h3>Certificate Endorsement Simulator</h3>
+              <p class="muted-note">Adjust credits to test NCEA pass, Merit Endorsement, and Excellence Endorsement thresholds.</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Select NCEA level">
+              <button type="button" class="seg-btn" data-cert-level="1">Level 1</button>
+              <button type="button" class="seg-btn active" data-cert-level="2">Level 2</button>
+              <button type="button" class="seg-btn" data-cert-level="3">Level 3</button>
+            </div>
+          </div>
+
+          <div class="tool-grid">
+            <div>
+              <div class="slider-group">
+                <div class="slider-label"><span><strong>Excellence</strong> credits</span><span class="tabular" id="simEVal">24 cr</span></div>
+                <input type="range" id="simE" min="0" max="90" value="24" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-label"><span><strong>Merit</strong> credits</span><span class="tabular" id="simMVal">28 cr</span></div>
+                <input type="range" id="simM" min="0" max="90" value="28" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-label"><span><strong>Achieved</strong> credits</span><span class="tabular" id="simAVal">18 cr</span></div>
+                <input type="range" id="simA" min="0" max="90" value="18" />
+              </div>
+              <div style="font-size:0.86rem; font-weight:600; margin-top:14px;">20-Credit Co-Requisite (One-Off)</div>
+              <div class="check-row">
+                <label class="check-box"><input type="checkbox" id="simRead" checked /><span>Reading (5 cr)</span></label>
+                <label class="check-box"><input type="checkbox" id="simWrite" checked /><span>Writing (5 cr)</span></label>
+                <label class="check-box"><input type="checkbox" id="simNum" checked /><span>Numeracy (10 cr)</span></label>
+              </div>
+            </div>
+            <div class="result-surface" aria-live="polite">
+              <div id="simBadgeRow"></div>
+              <div class="result-heading" id="simHeadline">NCEA Level 2: Merit</div>
+              <p id="simSummary"></p>
+              <div class="credit-bar"><div class="bar-e" id="simBarE"></div><div class="bar-m" id="simBarM"></div><div class="bar-a" id="simBarA"></div></div>
+              <div class="bar-scale tabular"><span>0 cr</span><span>50 cr (Endorse)</span><span>60 cr (Pass)</span><span>100+ cr</span></div>
+              <ul class="status-list" id="simChecklist"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="tool-card">
+          <div class="tool-head">
+            <div>
+              <h3>Course Endorsement Tester (WSCW Subjects)</h3>
+              <p class="muted-note">Load any real WSCW Level 2 or Level 3 course, adjust grades, and verify the 3 Internal + 3 External rule.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="loadWscwCoursePreset" class="select" aria-label="Load WSCW subject"><option value="">Load a WSCW subject...</option></select>
+              <select id="courseSubjectType" class="select" aria-label="Rule type">
+                <option value="standard">Standard Rule (3 Int + 3 Ext)</option>
+                <option value="exempt">Exempt Course (PE, L3 Art, RE, NZSL)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tool-grid">
+            <div>
+              <div class="row-grid-course row-head"><span>Standard</span><span>Type</span><span>Credits</span><span>Grade</span><span></span></div>
+              <div id="courseRows"></div>
+              <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="addAssessmentBtn">Add Standard</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="presetTrapBtn">Try "Missing External" Example</button>
+              </div>
+            </div>
+            <div class="result-surface" aria-live="polite">
+              <div id="courseBadge"></div>
+              <div class="result-heading" id="courseHeadline">Endorsed with Excellence</div>
+              <p id="courseDiagnosis"></p>
+              <ul class="status-list" id="courseChecklist"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: UNIVERSITY ENTRANCE, RANK SCORE & SCHOLARSHIP -->
+    <section class="view-panel" id="view-university">
+      <div class="grid-4" style="margin-bottom:1.5rem;">
+        <div class="card"><span class="tag tag-brand" style="margin-bottom:8px;">Requirement 1</span><h3>NCEA Level 3</h3><p style="margin-top:6px;">60 Level 3 credits plus the 20-credit Co-requisite.</p></div>
+        <div class="card"><span class="tag tag-brand" style="margin-bottom:8px;">Requirement 2</span><h3>3 Approved Subjects</h3><p style="margin-top:6px;">14+ Level 3 credits in each of 3 UE-approved subjects.</p></div>
+        <div class="card"><span class="tag tag-brand" style="margin-bottom:8px;">Requirement 3</span><h3>UE Literacy</h3><p style="margin-top:6px;">10 credits at Level 2+ from the UE Literacy list (5 Reading + 5 Writing).</p></div>
+        <div class="card"><span class="tag tag-brand" style="margin-bottom:8px;">Requirement 4</span><h3>UE Numeracy</h3><p style="margin-top:6px;">10 credits at Level 1+ (satisfied by passing the Numeracy Co-requisite).</p></div>
+      </div>
+
+      <div class="tool-card">
+        <div class="tool-head">
+          <div>
+            <h3>University Rank Score Calculator (Out of 320)</h3>
+            <p class="muted-note">Best 80 Level 3 credits across up to 5 UE-approved subjects (max 24 credits per subject; E = 4, M = 3, A = 2).</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="importY13Btn">Import My WSCW Year 13 Subjects</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetUeBtn">Reset Sample</button>
+          </div>
+        </div>
+
+        <div class="tool-grid">
+          <div>
+            <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px;">1. Base UE Checklist</div>
+            <div class="check-row" style="margin-bottom:18px;">
+              <label class="check-box"><input type="checkbox" id="ueL3" checked /><span>NCEA Level 3</span></label>
+              <label class="check-box"><input type="checkbox" id="ueLit" checked /><span>UE Literacy (5R+5W)</span></label>
+              <label class="check-box"><input type="checkbox" id="ueNum" checked /><span>UE Numeracy (10 cr)</span></label>
+            </div>
+            <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px;">2. Level 3 Credits in Up to 5 UE-Approved Subjects</div>
+            <div class="row-grid-ue row-head"><span>Subject</span><span>E (x4)</span><span>M (x3)</span><span>A (x2)</span><span>Capped</span></div>
+            <div id="ueSubjectRows"></div>
+          </div>
+          <div class="result-surface" aria-live="polite">
+            <div id="ueStatusBadge"></div>
+            <div style="display:flex; align-items:baseline; gap:6px; margin:12px 0 6px;">
+              <span class="big-score tabular" id="ueRankScore">268</span>
+              <span class="big-score-max">/ 320</span>
+            </div>
+            <p class="muted-note" id="ueCreditSummary"></p>
+            <ul class="status-list" id="ueChecklist"></ul>
+            <p style="font-size:0.88rem; margin-top:14px;" id="ueBenchmarks"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-heading">New Zealand Scholarship Awards</h2>
+        <div class="table-box" style="margin-top:12px;">
+          <table>
+            <thead><tr><th>Award</th><th>Value</th><th>Criteria</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Premier Award</strong></td><td class="tabular">$10,000/yr (up to 3 yrs)</td><td>Top 7 to 13 students in NZ (usually 3+ Outstanding Scholarships).</td></tr>
+              <tr><td><strong>Outstanding Scholar</strong></td><td class="tabular">$5,000/yr (up to 3 yrs)</td><td>Next top 40 to 60 nationally (e.g. 3 Scholarships with 2+ Outstanding).</td></tr>
+              <tr><td><strong>Top Subject Scholar</strong></td><td class="tabular">$2,000/yr (up to 3 yrs)</td><td>Highest-scoring student in New Zealand in a single Scholarship subject.</td></tr>
+              <tr><td><strong>Scholarship Award</strong></td><td class="tabular">$2,000/yr (up to 3 yrs)</td><td>3+ Scholarships, or 2+ Outstanding Scholarships.</td></tr>
+              <tr><td><strong>Single Subject Award</strong></td><td class="tabular">$500 one-off</td><td>1 or 2 individual Scholarship subjects (up to $1,000).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RULES & GLOSSARY -->
+    <section class="view-panel" id="view-rules">
+      <div class="section-block" style="margin-top:0;">
+        <h2 class="section-heading">Essential NCEA Assessment Rules</h2>
+        <div class="faq-list" style="margin-top:12px;">
+          <div class="faq-item open">
+            <button type="button" class="faq-btn" aria-expanded="true"><span>Resubmissions vs Further Assessment Opportunities (FAOs)</span><span class="faq-toggle-word">Hide</span></button>
+            <div class="faq-body">
+              <p><strong>Resubmission (NA to Achieved only):</strong> Offered only on the borderline between Not Achieved and Achieved to fix a minor error without further teaching. Maximum grade is Achieved.</p>
+              <p><strong>Further Assessment Opportunity (FAO):</strong> A new assessment task after further teaching (max 1 per standard per year if offered). Allows full grades up to Excellence.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-btn" aria-expanded="false"><span>Derived Grades (Why Term 3 Practice Exams Matter)</span><span class="faq-toggle-word">Show</span></button>
+            <div class="faq-body">
+              <p>If acute illness, injury, bereavement, or approved national representation stops you sitting a November external exam, you can apply for a Derived Grade backed by verified school evidence (usually Term 3 Practice Exams).</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-btn" aria-expanded="false"><span>Special Assessment Conditions (SAC)</span><span class="faq-toggle-word">Show</span></button>
+            <div class="faq-body">
+              <p>Students with diagnosed learning, sensory, medical, or physical barriers can apply through WSCW Learning Support for extra time, reader/writer, computer use, rest breaks, or a separate room.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-btn" aria-expanded="false"><span>Reviews vs Reconsiderations</span><span class="faq-toggle-word">Show</span></button>
+            <div class="faq-body">
+              <p>After January results, a <strong>Review</strong> (free) checks clerical/addition errors; a <strong>Reconsideration</strong> (small fee, refunded if your grade rises) gets a senior marker to completely re-mark your paper.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-heading">Searchable NCEA Glossary</h2>
+        <div class="filter-bar" style="margin-top:12px;">
+          <input type="search" id="glossarySearch" class="input" placeholder="Search NCEA terms (CAA, Cut Score, Moderation, NSN, ROA, UE)..." aria-label="Search glossary" />
+          <div class="segmented" role="group" aria-label="Glossary category">
+            <button type="button" class="seg-btn active" data-gloss-cat="all">All</button>
+            <button type="button" class="seg-btn" data-gloss-cat="core">Core</button>
+            <button type="button" class="seg-btn" data-gloss-cat="assessment">Assessment</button>
+            <button type="button" class="seg-btn" data-gloss-cat="pathway">Pathways</button>
+          </div>
+        </div>
+        <div class="glossary-grid" id="glossaryGrid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: OFFICIAL NZQA & WSCW LINKS -->
+    <section class="view-panel" id="view-links">
+      <div class="callout callout-warn" style="margin-bottom:1.25rem;">
+        <strong>Taku NZQA Links Require Your NCEA Learner Login</strong>
+        <p>Sign in with your NZQA Learner Login (the same login used for Literacy &amp; Numeracy CAAs) to check live credits, personal exam timetables, and the EVE digital exam portal.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag tag-brand">Sign In Required</span>
+          <h3 style="margin:8px 0 6px;">NZQA Learner Home</h3>
+          <p class="muted-note" style="margin-bottom:14px;">Check live NCEA credits, grades, Record of Achievement, endorsements, and UE status.</p>
+          <a class="btn btn-primary btn-sm" href="https://taku.nzqa.govt.nz/learner-home/" target="_blank" rel="noopener noreferrer">Open Learner Home</a>
+        </div>
+        <div class="card">
+          <span class="tag tag-brand">Sign In Required</span>
+          <h3 style="margin:8px 0 6px;">Personal Exam Timetable</h3>
+          <p class="muted-note" style="margin-bottom:14px;">View your personalised November exam schedule and entered standards.</p>
+          <a class="btn btn-primary btn-sm" href="https://taku.nzqa.govt.nz/learner-exam-timetable/" target="_blank" rel="noopener noreferrer">Open Exam Timetable</a>
+        </div>
+        <div class="card">
+          <span class="tag tag-brand">Sign In Required</span>
+          <h3 style="margin:8px 0 6px;">NZQA Digital Portal (EVE)</h3>
+          <p class="muted-note" style="margin-bottom:14px;">Practice past digital external exams and sit online Literacy and Numeracy CAAs.</p>
+          <a class="btn btn-primary btn-sm" href="https://taku.nzqa.govt.nz/EVE/" target="_blank" rel="noopener noreferrer">Open Digital Portal</a>
+        </div>
+        <div class="card">
+          <span class="tag tag-neutral">WSCW Official</span>
+          <h3 style="margin:8px 0 6px;">Year 11 Course Book</h3>
+          <p class="muted-note" style="margin-bottom:14px;">Full course descriptions, costs, and assessments for Springs and Waiōrea Year 11.</p>
+          <a class="btn btn-secondary btn-sm" href="https://westernsprings.school.nz/year-11-course-book/" target="_blank" rel="noopener noreferrer">Open Year 11 Book</a>
+        </div>
+        <div class="card">
+          <span class="tag tag-neutral">WSCW Official</span>
+          <h3 style="margin:8px 0 6px;">Year 12 (Level 2) Course Book</h3>
+          <p class="muted-note" style="margin-bottom:14px;">Complete WSCW Level 2 subjects, prerequisites, standards, and UE Literacy tags.</p>
+          <a class="btn btn-secondary btn-sm" href="https://westernsprings.school.nz/year-12-ncea-level-2-course-book/" target="_blank" rel="noopener noreferrer">Open Year 12 Book</a>
+        </div>
+        <div class="card">
+          <span class="tag tag-neutral">WSCW Official</span>
+          <h3 style="margin:8px 0 6px;">Year 13 (Level 3) Course Book</h3>
+          <p class="muted-note" style="margin-bottom:14px;">Complete WSCW Level 3 subjects, entry criteria, Scholarship, and UE approved subjects.</p>
+          <a class="btn btn-secondary btn-sm" href="https://westernsprings.school.nz/year-13-ncea-level-3-course-book/" target="_blank" rel="noopener noreferrer">Open Year 13 Book</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <script src="js/data/wscw-courses.js"></script>
+  <script src="js/data/all-subjects.js"></script>
+  <script src="js/data/schools.js"></script>
+  <script src="js/data/resources.js"></script>
+  <script src="js/data/curriculum.js"></script>
+  <script src="js/data/questions-stem.js"></script>
+  <script src="js/data/questions-humanities.js"></script>
+  <script src="js/data/questions.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/search.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/pages/ncea-guide-page.js"></script>
+</body>
+</html>

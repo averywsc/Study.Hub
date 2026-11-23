@@ -1,78 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About - Student Hub</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | Study.Hub</title>
+  <meta name="description" content="About Study.Hub, an NCEA learning platform built for New Zealand secondary school students including Western Springs College / Ngā Puna o Waiōrea." />
+  <meta name="theme-color" content="#0e1420" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-    <nav class="navbar">
-        <a href="index.html" class="nav-logo">STUDENT HUB</a>
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="about.html" class="active">About</a>
-            <a href="resources.html">Resources</a>
-            <a href="group-finder.html">Find a group</a>
-            <div class="settings-menu">
-                <button id="settingsMenuBtn" class="settings-menu-btn">
-                    <span>Settings</span>
-                </button>
-                <div class="settings-menu-dropdown" id="settingsMenuDropdown">
-                    <div class="settings-group">
-                        <p class="settings-label">Theme</p>
-                        <button class="settings-option" data-theme="light">Light</button>
-                        <button class="settings-option" data-theme="dark">Dark</button>
-                    </div>
-                    <div class="settings-group">
-                        <p class="settings-label">Text Size</p>
-                        <button class="settings-option" data-textsize="small">Small</button>
-                        <button class="settings-option" data-textsize="normal">Normal</button>
-                        <button class="settings-option" data-textsize="large">Large</button>
-                    </div>
-                    <div class="settings-group">
-                        <p class="settings-label">Font</p>
-                        <button class="settings-option" data-font="default">Default</button>
-                        <button class="settings-option" data-font="dyslexic">Dyslexic-friendly</button>
-                    </div>
-                </div>
-            </div>
+<body data-page="about">
+  <div id="appNavbar"></div>
+
+  <main class="container">
+    <header class="page-header">
+      <h1>About Study.Hub</h1>
+      <p>A unified NCEA learning platform built for Aotearoa New Zealand secondary school students, integrating achievement standard guides, interactive practice, timed exams, WSCW NCEA tools, and study group collaboration.</p>
+    </header>
+
+    <section class="section-block" style="margin-top:0; margin-bottom:1.5rem;">
+      <div class="card about-mascot-card">
+        <div class="about-mascot-art" id="aboutMascotSlot" aria-hidden="true"></div>
+        <div class="about-mascot-body">
+          <span class="pill pill-level" style="margin-bottom:8px;">Site Mascot</span>
+          <h3>Meet Kōtare, the Study.Hub Mascot</h3>
+          <p style="margin-top:6px;">Inspired by the Aotearoa New Zealand kingfisher (Kōtare), our mascot represents sharp focus, patience, and clarity under pressure. Spot Kōtare perched in the corners of Study.Hub and click the companion in the bottom-right corner anytime for page-specific NCEA revision tips.</p>
         </div>
-    </nav>
+      </div>
+    </section>
 
-    <a href="javascript:history.back()" class="back-btn">← Back</a>
+    <section class="grid-3">
+      <div class="card">
+        <span class="pill pill-accent" style="margin-bottom:10px;">All 67 NCEA Subjects</span>
+        <h3>Structured Learning</h3>
+        <p style="margin-top:8px;">Covers every official NZQA NCEA subject across Levels 1 to 3 and Scholarship with dedicated learning pages, worked examples, topic practice, and verified NZQA past papers.</p>
+      </div>
+      <div class="card">
+        <span class="pill pill-code" style="margin-bottom:10px;">Western Springs College</span>
+        <h3>Integrated WSCW Tools</h3>
+        <p style="margin-top:8px;">Combines 106 official Western Springs College and Ngā Puna o Waiōrea courses, Endorsement and UE Rank Score calculators, and a 63-space School Room Finder.</p>
+      </div>
+      <div class="card">
+        <span class="pill pill-level" style="margin-bottom:10px;">Privacy-First Design</span>
+        <h3>Simple &amp; Accessible</h3>
+        <p style="margin-top:8px;">No account is required to study. Progress, saved standards, and accessibility settings (Dark Navy/Light theme, text sizing, OpenDyslexic font) stay in your browser.</p>
+      </div>
+    </section>
 
-    <main class="container">
-        <header class="about-hero">
-            <h1>About Student Hub</h1>
-            <p>A study platform built for Year 12 and 13 students preparing for NCEA externals.</p>
-        </header>
+    <section class="section-block">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Why Study.Hub Exists</h3>
+          <p style="margin-top:8px;">Study resources are often scattered across disconnected sites without clear NCEA structure, and figuring out credits, endorsements, school study spaces, or exam technique takes too much guesswork. Study.Hub brings learning, practice, planning, and collaboration into one calm, focused space.</p>
+        </div>
+        <div class="card">
+          <h3>Portfolio &amp; Attribution</h3>
+          <p style="margin-top:8px;"><a href="https://averybeuth.xyz/" target="_blank" rel="noopener noreferrer" style="font-weight:600;">https://averybeuth.xyz/</a></p>
+          <p style="margin-top:10px;">Official examination papers and exemplars link directly to <a href="https://www.nzqa.govt.nz/" target="_blank" rel="noopener noreferrer">NZQA</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        <section class="about-features">
-            <div class="about-feature-card feature-resources">
-                <h2>Resource Library</h2>
-                <p>Key notes, past exam papers, and grade exemplars for common NCEA subjects, organised by standard so you can find exactly what you need.</p>
-            </div>
-            <div class="about-feature-card feature-finder">
-                <h2>Group Finder</h2>
-                <p>Browse or post study groups by subject, level, and mode, plus a built-in study timer and discussion prompts to keep sessions focused.</p>
-            </div>
-        </section>
+  <div id="appFooter"></div>
 
-        <section class="about-text-section">
-            <h2 class="resource-subheading">Why It Exists</h2>
-            <p class="about-text">Study resources are usually scattered across the internet with no NCEA-specific structure, and finding other students to revise with is mostly luck. Student Hub puts both in one place, built specifically for the lead-up to externals.</p>
-
-            <h2 class="resource-subheading">Privacy</h2>
-            <p class="about-text">The site doesn't collect personal data or require an account to browse. Group listings only show subject, level, time, and how to join, keeping things anonymous and simple.</p>
-        </section>
-
-        <footer class="site-footer">
-            <p>Made by Avery Beuth</p>
-            <p><a href="https://averywsc.github.io/averysite/index.html" style="font-size: 0.75rem; color: #5a6578;">https://averywsc.github.io/averysite/index.html</a></p>
-        </footer>
-    </main>
-
-    <script src="js/main.js"></script>
+  <script src="js/data/wscw-courses.js"></script>
+  <script src="js/data/all-subjects.js"></script>
+  <script src="js/data/schools.js"></script>
+  <script src="js/data/resources.js"></script>
+  <script src="js/data/curriculum.js"></script>
+  <script src="js/data/questions-stem.js"></script>
+  <script src="js/data/questions-humanities.js"></script>
+  <script src="js/data/questions.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/search.js"></script>
+  <script src="js/core/shell.js"></script>
 </body>
 </html>
