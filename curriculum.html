@@ -10,59 +10,56 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2026a" />
 </head>
 <body data-page="curriculum">
   <div id="appNavbar"></div>
 
   <main class="container">
     <header class="page-header header-resources">
-      <h1>NCEA Curriculum Explorer</h1>
-      <p>Browse current and historical NZQA standards across Level 1, Level 2, Level 3, and Scholarship. Open any standard for guided lessons, worked examples, topic practice, and official NZQA papers.</p>
+      <h1>NCEA Subjects &amp; Standards</h1>
+      <p>Browse all 67 official NZQA NCEA subjects or filter achievement standards across Level 1, Level 2, Level 3, and Scholarship.</p>
     </header>
 
-    <section class="section-block" style="margin-top:0;">
+    <div class="practice-tabs-bar" role="tablist" aria-label="Curriculum view">
+      <button type="button" class="practice-tab active" data-currtab="subjects">Subjects (67)</button>
+      <button type="button" class="practice-tab" data-currtab="standards">Achievement Standards</button>
+    </div>
+
+    <section class="practice-panel active" id="curr-panel-subjects">
       <div class="section-head-row">
-        <div>
-          <h2 class="section-heading">All Official NZQA NCEA Subjects</h2>
-          <span class="muted-note">Every subject across The New Zealand Curriculum, Te Marautanga o Aotearoa, and Co-Requisites.</span>
-        </div>
+        <h2 class="section-heading">Official NZQA Subjects</h2>
         <span class="muted-note tabular" id="currSubjCount"></span>
       </div>
-      <div class="filter-bar" style="margin-bottom:0.85rem;">
-        <input type="search" id="currSubjSearch" class="input" placeholder="Search all 67 NCEA subjects (Accounting, Digital Technologies, Drama, Te Reo Māori, Japanese...)" aria-label="Search all NCEA subjects" />
+      <div class="filter-bar-calm">
+        <input type="search" id="currSubjSearch" class="input" placeholder="Search all 67 NCEA subjects (Accounting, Digital Technologies, Drama, Te Reo Māori...)" aria-label="Search all NCEA subjects" />
       </div>
-      <div class="search-modal-cats" id="currAreaTabs" style="padding:0 0 1rem; border-bottom:none; background:transparent;"></div>
+      <div class="search-modal-cats" id="currAreaTabs" style="padding:0 0 1rem; background:transparent;"></div>
       <div class="subject-grid" id="currSubjectRail"></div>
     </section>
 
-    <section class="section-block">
+    <section class="practice-panel" id="curr-panel-standards">
       <div class="section-head-row">
-        <h2 class="section-heading">Browse Achievement Standards</h2>
+        <h2 class="section-heading">Achievement Standards</h2>
         <span class="muted-note tabular" id="currCount"></span>
       </div>
 
-      <div class="filter-bar">
+      <div class="filter-bar-calm">
         <input type="search" id="currSearch" class="input" placeholder="Search by standard number (AS91261), title, or topic..." aria-label="Search standards" />
         <select id="currLevel" class="select" aria-label="Filter by NCEA level">
           <option value="all">All Levels</option>
-          <option value="L1">NCEA Level 1</option>
-          <option value="L2">NCEA Level 2</option>
-          <option value="L3">NCEA Level 3</option>
-          <option value="Scholarship">NZ Scholarship</option>
+          <option value="L1">Level 1</option>
+          <option value="L2">Level 2</option>
+          <option value="L3">Level 3</option>
+          <option value="Scholarship">Scholarship</option>
         </select>
         <select id="currSubject" class="select" aria-label="Filter by subject">
           <option value="all">All Subjects</option>
-          <option value="math">Mathematics</option>
-          <option value="english">English</option>
-          <option value="biology">Biology</option>
-          <option value="chemistry">Chemistry</option>
-          <option value="physics">Physics</option>
-          <option value="history">History</option>
-          <option value="geography">Geography</option>
-          <option value="economics">Economics</option>
-          <option value="other">Other WSCW Subjects</option>
         </select>
+        <button type="button" id="currMoreFiltersBtn" class="btn btn-secondary btn-sm" aria-expanded="false">More Filters</button>
+      </div>
+
+      <div class="filter-bar-advanced" id="currAdvFilters" hidden>
         <select id="currType" class="select" aria-label="Filter by assessment type">
           <option value="all">Internal &amp; External</option>
           <option value="External">External Only</option>
@@ -94,9 +91,13 @@
   <script src="js/data/questions-stem.js"></script>
   <script src="js/data/questions-humanities.js"></script>
   <script src="js/data/questions.js"></script>
-  <script src="js/core/storage.js"></script>
+  <script src="js/data/exam-timetable-2026.js"></script>
+  <script src="js/data/flashcards.js"></script>
+  <script src="js/data/reference-sheets.js"></script>
+  <script src="js/core/storage.js?v=2026a"></script>
+  <script src="js/core/auth.js?v=2026a"></script>
   <script src="js/core/search.js"></script>
-  <script src="js/core/shell.js"></script>
-  <script src="js/pages/curriculum-page.js"></script>
+  <script src="js/core/shell.js?v=2026a"></script>
+  <script src="js/pages/curriculum-page.js?v=2026a"></script>
 </body>
 </html>

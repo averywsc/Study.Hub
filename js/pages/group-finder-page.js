@@ -634,7 +634,23 @@
     }
   }
 
+  function initGroupFinderTabs() {
+    const btns = document.querySelectorAll("[data-gftab]");
+    if (!btns.length) return;
+    function switchTab(id) {
+      btns.forEach((b) => b.classList.toggle("active", b.dataset.gftab === id));
+      document.querySelectorAll("#gf-panel-spaces, #gf-panel-groups, #gf-panel-tools").forEach((p) => {
+        p.classList.toggle("active", p.id === "gf-panel-" + id);
+      });
+    }
+    btns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.gftab)));
+    const h = window.location.hash.replace("#", "");
+    if (h === "availableGroups" || h === "postGroup" || h === "groups") switchTab("groups");
+    else if (h === "studyTimer" || h === "discussionPrompts" || h === "tools") switchTab("tools");
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initGroupFinderTabs();
     initCampusFinder();
     initStudyGroupsBackend();
     initStudyTimer();

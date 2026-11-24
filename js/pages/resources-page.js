@@ -61,7 +61,6 @@
           <article class="card resource-hub-card ${highlightId === r.id ? "highlighted-card" : ""}" id="res-${esc(r.id)}">
             <div class="q-badges">
               <span class="pill pill-accent">${esc(r.category)}</span>
-              ${r.purposes.slice(0, 2).map((p) => `<span class="pill pill-muted">${esc(p)}</span>`).join("")}
             </div>
             <h3>${esc(r.name)}</h3>
             <p class="res-desc">${esc(r.description)}</p>
@@ -70,8 +69,8 @@
               <p>${esc(r.useFor)}</p>
             </div>
             <div class="res-card-foot">
-              <span class="muted-note">${esc(r.subjects.slice(0, 3).join(", "))}</span>
-              <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Website</a>
+              <span class="muted-note">${esc(r.subjects.slice(0, 2).join(", "))}</span>
+              <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open &#8599;</a>
             </div>
           </article>`
         )
@@ -97,6 +96,27 @@
         subjEl.value = "all";
         purpEl.value = "all";
         render();
+      });
+    }
+
+    document.querySelectorAll("[data-restab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tabId = btn.dataset.restab;
+        document.querySelectorAll("[data-restab]").forEach((b) => b.classList.toggle("active", b.dataset.restab === tabId));
+        document.querySelectorAll("#res-panel-tools, #res-panel-libraries").forEach((p) => {
+          p.classList.toggle("active", p.id === "res-panel-" + tabId);
+        });
+      });
+    });
+
+    const resMoreBtn = document.getElementById("resMoreFiltersBtn");
+    const resAdvEl = document.getElementById("resAdvFilters");
+    if (resMoreBtn && resAdvEl) {
+      resMoreBtn.addEventListener("click", () => {
+        const nextHidden = !resAdvEl.hidden;
+        resAdvEl.hidden = nextHidden;
+        resMoreBtn.setAttribute("aria-expanded", String(!nextHidden));
+        resMoreBtn.textContent = nextHidden ? "More Filters" : "Hide Filters";
       });
     }
 

@@ -115,7 +115,7 @@
     });
 
     const hash = window.location.hash.replace("#", "");
-    if (["courses", "basics", "endorsements", "university", "rules", "links"].includes(hash)) {
+    if (["courses", "timetable", "basics", "endorsements", "university", "rules", "links"].includes(hash)) {
       switchView(hash);
     }
   }
@@ -924,9 +924,307 @@
     render();
   }
 
+  function initExamTimetablePlanner() {
+    const root = document.getElementById("examTimetableRoot");
+    const data = window.STUDYHUB_EXAM_TIMETABLE_2026;
+    const store = window.StudyHubStore;
+    if (!root || !data) return;
+
+    let searchQuery = "";
+    let levelFilter = store ? store.getProfile().nceaLevel || "all" : "all";
+    if (!["L1", "L2", "L3", "Scholarship"].includes(levelFilter)) levelFilter = "all";
+
+    function formatDateHeading(isoDate) {
+      const parts = isoDate.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString("en-NZ", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function formatShortExamDate(isoDate, timeStr) {
+      const parts = isoDate.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const dayTxt = d.toLocaleDateString("en-NZ", { weekday: "short", day: "numeric", month: "short" });
+      return dayTxt + ", " + (timeStr === "09:30" ? "9:30am" : "2:00pm");
+    }
+
+    function getCountdownText(isoDate, timeStr) {
+      const parts = isoDate.split("-").map(Number);
+      const t = timeStr.split(":").map(Number);
+      const examDate = new Date(parts[0], parts[1] - 1, parts[2], t[0], t[1], 0);
+      const diffMs = examDate.getTime() - Date.now();
+      if (diffMs <= -10800000) return { text: "Completed", past: true };
+      if (diffMs <= 0) return { text: "In progress", past: false };
+      const days = Math.floor(diffMs / 86400000);
+      const hrs = Math.floor((diffMs % 86400000) / 3600000);
+      if (days === 0) return { text: "Today (" + Math.max(1, hrs) + "h)", past: false };
+      if (days === 1) return { text: "Tomorrow", past: false };
+      return { text: days + " days away", past: false };
+    }
+
+    function exportPinnedIcs(pinnedExams) {
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Study.Hub//2026 NCEA Exams//EN"];
+      pinnedExams.forEach((ex) => {
+        const ymd = ex.date.replace(/-/g, "");
+        const startH = ex.time === "09:30" ? "093000" : "140000";
+        const endH = ex.time === "09:30" ? "123000" : "170000";
+        lines.push("BEGIN:VEVENT");
+        lines.push("UID:" + ex.id + "@studyhub.nz");
+        lines.push("DTSTART:" + ymd + "T" + startH);
+        lines.push("DTEND:" + ymd + "T" + endH);
+        lines.push("SUMMARY:NCEA " + ex.level + " " + ex.subject + " Exam");
+        lines.push("DESCRIPTION:Official 2026 NZQA Examination (" + (ex.time === "09:30" ? "9:30am" : "2:00pm") + ")");
+        lines.push("END:VEVENT");
+      });
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "studyhub-2026-ncea-exams.ics";
+      a.click();
+      URL.revokeObjectURL(url);
+      if (window.StudyHubUI) window.StudyHubUI.showToast("Calendar file (.ics) downloaded");
+    }
+
+    function readPinnedExams() {
+      if (store && typeof store.getMyExams === "function") return store.getMyExams();
+      try {
+        const raw = JSON.parse(localStorage.getItem("studyhub_my_exams_2026") || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function togglePinnedExam(examId) {
+      if (store && typeof store.toggleMyExam === "function") return store.toggleMyExam(examId);
+      const list = readPinnedExams();
+      const idx = list.indexOf(examId);
+      let added;
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        added = false;
+      } else {
+        list.push(examId);
+        added = true;
+      }
+      try { localStorage.setItem("studyhub_my_exams_2026", JSON.stringify(list)); } catch (e) {}
+      return added;
+    }
+
+    function render() {
+      const pinnedIds = readPinnedExams();
+      const pinnedExams = data.exams
+        .filter((e) => pinnedIds.includes(e.id))
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = data.exams.filter((e) => {
+        if (levelFilter !== "all" && e.level !== levelFilter) return false;
+        if (q && !(e.subject + " " + e.level + " " + e.date).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const byDate = new Map();
+      filtered.forEach((e) => {
+        if (!byDate.has(e.date)) byDate.set(e.date, { am: [], pm: [] });
+        if (e.time === "09:30") byDate.get(e.date).am.push(e);
+        else byDate.get(e.date).pm.push(e);
+      });
+
+      root.innerHTML = `
+        <div class="summary-panel">
+          <div class="summary-top">
+            <div>
+              <div class="summary-kicker">My 2026 Exam Countdown &amp; Revision Planner</div>
+              <h2>${pinnedExams.length ? pinnedExams.length + " exam" + (pinnedExams.length === 1 ? "" : "s") + " in your personal schedule" : "Click any exam below to build your personal countdown"}</h2>
+            </div>
+            <div class="summary-actions">
+              ${pinnedExams.length ? `<button type="button" class="btn btn-primary btn-sm" id="exportExamIcsBtn">Add to Calendar (.ics)</button>` : ""}
+              <a href="${esc(data.pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Official NZQA PDF &#8599;</a>
+            </div>
+          </div>
+
+          ${
+            pinnedExams.length
+              ? `<div class="exam-countdown-grid">
+                  ${pinnedExams
+                    .map((ex) => {
+                      const cd = getCountdownText(ex.date, ex.time);
+                      const pracLink = ex.subjectId && ["math", "biology", "chemistry", "physics", "english", "history", "geography", "economics"].includes(ex.subjectId)
+                        ? "practice.html?subject=" + encodeURIComponent(ex.subjectId)
+                        : ex.subjectId
+                        ? "subject.html?id=" + encodeURIComponent(ex.subjectId)
+                        : "curriculum.html";
+                      return `
+                        <div class="exam-countdown-tile">
+                          <div class="exam-cd-top">
+                            <span class="pill pill-level">${esc(ex.level)}</span>
+                            <span class="exam-cd-days tabular">${esc(cd.text)}</span>
+                          </div>
+                          <strong>${esc(ex.subject)}</strong>
+                          <span class="muted-note">${esc(formatShortExamDate(ex.date, ex.time))}</span>
+                          <div style="display:flex; gap:8px; margin-top:auto; padding-top:4px; flex-wrap:wrap;">
+                            <a href="${pracLink}" class="btn btn-secondary btn-sm">Revise</a>
+                            <button type="button" class="btn btn-ghost btn-sm" data-toggle-exam="${esc(ex.id)}">Remove</button>
+                          </div>
+                        </div>`;
+                    })
+                    .join("")}
+                </div>`
+              : `<p class="muted-note">Select your 2026 NCEA or Scholarship exams from the official NZQA timetable below to track live countdowns, export them to your calendar, and jump straight into subject practice.</p>`
+          }
+        </div>
+
+        <div class="section-head-row" style="margin-top:1.5rem;">
+          <div>
+            <h2 class="section-heading">Official 2026 NZQA Examination Timetable</h2>
+            <span class="muted-note">10 November to 4 December 2026. Click any exam chip to pin or remove it from your countdown.</span>
+          </div>
+          <span class="muted-note tabular">${filtered.length} exam session${filtered.length === 1 ? "" : "s"}</span>
+        </div>
+
+        <div class="filter-bar-calm">
+          <input type="search" id="ttSearchInput" class="input" value="${esc(searchQuery)}" placeholder="Search subject (English, Calculus, Biology, History, Te Reo Māori...)" aria-label="Search 2026 exams" />
+          <select id="ttLevelFilter" class="select" aria-label="Filter exam level">
+            <option value="all" ${levelFilter === "all" ? "selected" : ""}>All Levels</option>
+            <option value="L1" ${levelFilter === "L1" ? "selected" : ""}>Level 1</option>
+            <option value="L2" ${levelFilter === "L2" ? "selected" : ""}>Level 2</option>
+            <option value="L3" ${levelFilter === "L3" ? "selected" : ""}>Level 3</option>
+            <option value="Scholarship" ${levelFilter === "Scholarship" ? "selected" : ""}>Scholarship</option>
+          </select>
+        </div>
+
+        <div class="exam-day-list">
+          ${
+            byDate.size
+              ? Array.from(byDate.entries())
+                  .map(([dateKey, sessions]) => `
+                    <article class="exam-day-block">
+                      <div class="exam-day-head">
+                        <h3>${esc(formatDateHeading(dateKey))}</h3>
+                      </div>
+                      <div class="exam-session-grid">
+                        <div class="exam-session-col">
+                          <div class="exam-session-lbl">Morning (9:30am)</div>
+                          <div class="exam-chips-wrap">
+                            ${
+                              sessions.am.length
+                                ? sessions.am
+                                    .map((ex) => {
+                                      const on = pinnedIds.includes(ex.id);
+                                      return `<button type="button" class="exam-item-chip ${on ? "pinned" : ""}" data-toggle-exam="${esc(ex.id)}"><span class="exam-lvl-tag">${esc(ex.level === "Scholarship" ? "Schol" : ex.level)}</span><span>${on ? "✓ " : ""}${esc(ex.subject)}</span></button>`;
+                                    })
+                                    .join("")
+                                : `<span class="muted-note">No matching exams</span>`
+                            }
+                          </div>
+                        </div>
+                        <div class="exam-session-col">
+                          <div class="exam-session-lbl">Afternoon (2:00pm)</div>
+                          <div class="exam-chips-wrap">
+                            ${
+                              sessions.pm.length
+                                ? sessions.pm
+                                    .map((ex) => {
+                                      const on = pinnedIds.includes(ex.id);
+                                      return `<button type="button" class="exam-item-chip ${on ? "pinned" : ""}" data-toggle-exam="${esc(ex.id)}"><span class="exam-lvl-tag">${esc(ex.level === "Scholarship" ? "Schol" : ex.level)}</span><span>${on ? "✓ " : ""}${esc(ex.subject)}</span></button>`;
+                                    })
+                                    .join("")
+                                : `<span class="muted-note">No matching exams</span>`
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </article>`)
+                  .join("")
+              : `<div class="card empty-state">No 2026 exams match that search.</div>`
+          }
+        </div>
+
+        <section class="section-block">
+          <div class="section-head-row">
+            <div>
+              <h2 class="section-heading">2026 Literacy &amp; Numeracy (CAA / TAPā) Assessment Windows</h2>
+              <span class="muted-note">Candidates can sit multiple assessment events if they do not achieve on their first attempt.</span>
+            </div>
+            <a href="${esc(data.assessmentPdfUrl)}" target="_blank" rel="noopener noreferrer" class="text-link">Full 2026 Assessment PDF &#8599;</a>
+          </div>
+          <div class="caa-rows-grid">
+            ${data.caaWindows
+              .map(
+                (w) => `
+                <div class="caa-row-card">
+                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+                    <span class="pill pill-code">${esc(w.standard)}</span>
+                    <span class="pill pill-muted">${esc(w.term)} ${esc(w.event)}</span>
+                  </div>
+                  <strong style="margin-top:4px;">${esc(w.subject)}</strong>
+                  <span class="muted-note">${esc(w.dates)} (${esc(w.method)})</span>
+                </div>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section class="section-block">
+          <h2 class="section-heading" style="margin-bottom:0.85rem;">2026 Final Dates for Portfolios &amp; Reports</h2>
+          <div class="grid-3">
+            ${data.portfolios
+              .map(
+                (p) => `
+                <div class="card">
+                  <span class="pill pill-level" style="margin-bottom:8px;">NZQA Final Submission</span>
+                  <h3>${esc(p.label)}</h3>
+                  <ul class="study-guide-list" style="margin-top:10px;">
+                    ${p.items.map((it) => `<li>${esc(it)}</li>`).join("")}
+                  </ul>
+                </div>`
+              )
+              .join("")}
+          </div>
+        </section>
+      `;
+
+      const searchEl = document.getElementById("ttSearchInput");
+      if (searchEl) {
+        searchEl.addEventListener("input", (e) => {
+          searchQuery = e.target.value;
+          render();
+          const refreshed = document.getElementById("ttSearchInput");
+          if (refreshed) {
+            refreshed.focus();
+            refreshed.setSelectionRange(refreshed.value.length, refreshed.value.length);
+          }
+        });
+      }
+      const lvlEl = document.getElementById("ttLevelFilter");
+      if (lvlEl) {
+        lvlEl.addEventListener("change", (e) => {
+          levelFilter = e.target.value;
+          render();
+        });
+      }
+      const icsBtn = document.getElementById("exportExamIcsBtn");
+      if (icsBtn) {
+        icsBtn.addEventListener("click", () => exportPinnedIcs(pinnedExams));
+      }
+      root.querySelectorAll("[data-toggle-exam]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const added = togglePinnedExam(btn.dataset.toggleExam);
+          if (window.StudyHubUI) window.StudyHubUI.showToast(added ? "Added to your 2026 Exam Countdown" : "Removed from your exams");
+          render();
+        });
+      });
+    }
+
+    render();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initViewNavigation();
     initWscwCoursePlanner();
+    initExamTimetablePlanner();
     initGradeScaleExplorer();
     initCertSimulator();
     initCourseEndorsementTester();

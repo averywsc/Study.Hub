@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2026a" />
 </head>
 <body data-page="ncea-guide">
   <div id="appNavbar"></div>
@@ -23,6 +23,7 @@
 
     <div class="practice-tabs-bar" role="tablist" aria-label="NCEA Guide sections">
       <button type="button" class="guide-tab active" data-view="courses">WSCW Courses</button>
+      <button type="button" class="guide-tab" data-view="timetable">2026 Exam Timetable</button>
       <button type="button" class="guide-tab" data-view="basics">How NCEA Works</button>
       <button type="button" class="guide-tab" data-view="endorsements">Endorsements</button>
       <button type="button" class="guide-tab" data-view="university">University &amp; Scholarship</button>
@@ -91,6 +92,11 @@
       </div>
 
       <div class="course-grid" id="wscwCourseGrid"></div>
+    </section>
+
+    <!-- VIEW: 2026 OFFICIAL NZQA EXAM TIMETABLE & PERSONAL COUNTDOWN -->
+    <section class="view-panel" id="view-timetable">
+      <div id="examTimetableRoot"></div>
     </section>
 
     <!-- VIEW 2: HOW NCEA WORKS -->
@@ -442,9 +448,13 @@
   <script src="js/data/questions-stem.js"></script>
   <script src="js/data/questions-humanities.js"></script>
   <script src="js/data/questions.js"></script>
-  <script src="js/core/storage.js"></script>
+  <script src="js/data/exam-timetable-2026.js"></script>
+  <script src="js/data/flashcards.js"></script>
+  <script src="js/data/reference-sheets.js"></script>
+  <script src="js/core/storage.js?v=2026a"></script>
+  <script src="js/core/auth.js?v=2026a"></script>
   <script src="js/core/search.js"></script>
-  <script src="js/core/shell.js"></script>
-  <script src="js/pages/ncea-guide-page.js"></script>
+  <script src="js/core/shell.js?v=2026a"></script>
+  <script src="js/pages/ncea-guide-page.js?v=2026a"></script>
 </body>
 </html>

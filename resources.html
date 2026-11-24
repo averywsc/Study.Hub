@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2026a" />
 </head>
 <body data-page="resources">
   <div id="appNavbar"></div>
@@ -18,18 +18,26 @@
   <main class="container">
     <header class="page-header header-resources">
       <h1>Resource Hub</h1>
-      <p>Explore verified New Zealand NCEA revision websites, graphing and simulation tools, writing utilities, and careers guides alongside Study.Hub's subject libraries.</p>
+      <p>Verified New Zealand NCEA revision websites, graphing and simulation tools, AI study companions like NotebookLM, and subject libraries.</p>
     </header>
 
-    <section class="section-block" style="margin-top:0;">
+    <div class="practice-tabs-bar" role="tablist" aria-label="Resources view">
+      <button type="button" class="practice-tab active" data-restab="tools">Study Tools &amp; Websites (36)</button>
+      <button type="button" class="practice-tab" data-restab="libraries">Subject Libraries (67)</button>
+    </div>
+
+    <section class="practice-panel active" id="res-panel-tools">
       <div class="section-head-row">
-        <h2 class="section-heading">Verified Study Websites &amp; Tools</h2>
+        <h2 class="section-heading">Verified Study Tools</h2>
         <span class="muted-note tabular" id="resCount"></span>
       </div>
 
-      <div class="filter-bar">
-        <input type="search" id="resourceSearch" class="input" placeholder="Search tools, sites, or subjects (Desmos, StudyTime, No Brain Too Small, Zbib...)" aria-label="Search resources" />
+      <div class="filter-bar-calm">
+        <input type="search" id="resourceSearch" class="input" placeholder="Search tools or sites (NotebookLM, Anki, Desmos, StudyTime, No Brain Too Small...)" aria-label="Search resources" />
         <select id="resCategoryFilter" class="select" aria-label="Filter by category"><option value="all">All Categories</option></select>
+        <button type="button" id="resMoreFiltersBtn" class="btn btn-secondary btn-sm" aria-expanded="false">More Filters</button>
+      </div>
+      <div class="filter-bar-advanced" id="resAdvFilters" hidden>
         <select id="resSubjectFilter" class="select" aria-label="Filter by subject"><option value="all">All Subjects</option></select>
         <select id="resPurposeFilter" class="select" aria-label="Filter by purpose"><option value="all">All Purposes</option></select>
         <button type="button" id="resResetBtn" class="btn btn-ghost btn-sm">Reset</button>
@@ -38,17 +46,13 @@
       <div class="resource-hub-grid" id="resourceHubGrid"></div>
     </section>
 
-    <!-- All 66 Official NCEA Subject Libraries -->
-    <section class="section-block">
+    <section class="practice-panel" id="res-panel-libraries">
       <div class="section-head-row">
-        <div>
-          <h2 class="section-heading">All NCEA Subject Libraries</h2>
-          <span class="muted-note">Jump directly into any official NZQA NCEA subject page.</span>
-        </div>
-        <a href="curriculum.html" class="text-link">Open full Curriculum Explorer</a>
+        <h2 class="section-heading">NCEA Subject Libraries</h2>
+        <a href="curriculum.html" class="text-link">Open full Subjects &amp; Standards</a>
       </div>
 
-      <div class="search-modal-cats" id="resSubjectAreaTabs" style="padding:0 0 1rem; border-bottom:none; background:transparent;"></div>
+      <div class="search-modal-cats" id="resSubjectAreaTabs" style="padding:0 0 1rem; background:transparent;"></div>
       <div class="subject-grid" id="resAllSubjectsGrid"></div>
     </section>
   </main>
@@ -63,9 +67,13 @@
   <script src="js/data/questions-stem.js"></script>
   <script src="js/data/questions-humanities.js"></script>
   <script src="js/data/questions.js"></script>
-  <script src="js/core/storage.js"></script>
+  <script src="js/data/exam-timetable-2026.js"></script>
+  <script src="js/data/flashcards.js"></script>
+  <script src="js/data/reference-sheets.js"></script>
+  <script src="js/core/storage.js?v=2026a"></script>
+  <script src="js/core/auth.js?v=2026a"></script>
   <script src="js/core/search.js"></script>
-  <script src="js/core/shell.js"></script>
-  <script src="js/pages/resources-page.js"></script>
+  <script src="js/core/shell.js?v=2026a"></script>
+  <script src="js/pages/resources-page.js?v=2026a"></script>
 </body>
 </html>

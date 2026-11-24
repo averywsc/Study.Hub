@@ -428,6 +428,7 @@
             <p class="std-hero-sub">${esc(subjName)} (${esc(st.assessmentYear)})</p>
           </div>
           <div class="std-hero-actions">
+            <button type="button" class="btn btn-secondary" id="stdRefSheetBtn">Formula &amp; Reference Sheet</button>
             <button type="button" class="btn ${isSaved ? "btn-primary" : "btn-secondary"}" id="saveStandardHeroBtn">
               ${isSaved ? "Saved to Dashboard" : "Save Standard"}
             </button>
@@ -715,6 +716,13 @@
         </div>
       </section>
     `;
+
+    const stdRefBtn = document.getElementById("stdRefSheetBtn");
+    if (stdRefBtn) {
+      stdRefBtn.addEventListener("click", () => {
+        if (window.StudyHubOpenReference) window.StudyHubOpenReference(st.subject);
+      });
+    }
 
     // Wire Save button
     const saveBtn = document.getElementById("saveStandardHeroBtn");

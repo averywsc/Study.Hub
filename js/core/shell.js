@@ -8,13 +8,12 @@
   "use strict";
 
   const NAV_ITEMS = [
-    { id: "home", label: "Dashboard", href: "index.html" },
-    { id: "curriculum", label: "Curriculum", href: "curriculum.html" },
-    { id: "practice", label: "Practice & Exams", href: "practice.html" },
+    { id: "home", label: "Home", href: "index.html" },
+    { id: "curriculum", label: "Subjects", href: "curriculum.html" },
+    { id: "practice", label: "Practice", href: "practice.html" },
     { id: "ncea-guide", label: "NCEA Guide", href: "ncea-guide.html" },
-    { id: "group-finder", label: "Groups & School", href: "group-finder.html" },
+    { id: "group-finder", label: "School", href: "group-finder.html" },
     { id: "resources", label: "Resources", href: "resources.html" },
-    { id: "teacher", label: "Teachers", href: "teacher.html" },
     { id: "about", label: "About", href: "about.html" }
   ];
 
@@ -136,6 +135,8 @@
               <kbd class="nav-kbd">Ctrl K</kbd>
             </button>
 
+            <button type="button" id="navAccountBtn" class="nav-account-btn" aria-label="Account and sign in"></button>
+
             <div class="settings-menu">
               <button type="button" id="settingsMenuBtn" class="settings-menu-btn" aria-haspopup="true" aria-expanded="false">
                 <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -173,6 +174,16 @@
                     <option value="wscw" ${profile.schoolId === "wscw" ? "selected" : ""}>Western Springs College / Ngā Puna o Waiōrea</option>
                     <option value="general" ${profile.schoolId === "general" ? "selected" : ""}>All Aotearoa NZ Schools</option>
                   </select>
+                </div>
+                <div class="settings-group" style="margin-top:0.85rem; margin-bottom:0;">
+                  <p class="settings-label">Account &amp; Tools</p>
+                  <div class="settings-row">
+                    <button type="button" class="settings-option" id="settingsEditNameBtn">Display Name</button>
+                    <button type="button" class="settings-option" id="settingsExportBtn">Export JSON</button>
+                  </div>
+                  <div class="settings-row" style="margin-top:0.45rem;">
+                    <a href="teacher.html" class="settings-option" style="text-align:center; text-decoration:none;">Teacher Studio</a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -271,6 +282,34 @@
         store.updateProfile({ schoolId: schoolSelect.value });
         showToast("School profile updated");
         document.dispatchEvent(new CustomEvent("studyhub:school-changed", { detail: { schoolId: schoolSelect.value } }));
+      });
+    }
+
+    const editNameBtn = document.getElementById("settingsEditNameBtn");
+    if (editNameBtn) {
+      editNameBtn.addEventListener("click", () => {
+        const curName = store.getProfile().name || "";
+        const next = window.prompt("Enter your first name (saved only on this device):", curName);
+        if (next !== null) {
+          store.updateProfile({ name: next.trim().slice(0, 40) });
+          showToast("Display name updated");
+          document.dispatchEvent(new CustomEvent("studyhub:school-changed"));
+        }
+      });
+    }
+
+    const exportBtn = document.getElementById("settingsExportBtn");
+    if (exportBtn) {
+      exportBtn.addEventListener("click", () => {
+        const snapshot = store.exportStudentSnapshot();
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "studyhub-progress-" + (snapshot.studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Progress snapshot downloaded");
       });
     }
 
@@ -471,6 +510,10 @@
       badge.innerHTML = KOTARE_MASCOT_SVG;
       el.appendChild(badge);
     });
+    const aboutSlot = document.getElementById("aboutMascotSlot");
+    if (aboutSlot && !aboutSlot.innerHTML.trim()) {
+      aboutSlot.innerHTML = KOTARE_MASCOT_SVG;
+    }
   }
 
   let kotareCheerFn = null;
@@ -594,6 +637,404 @@
     renderDock();
   }
 
+  function initAccountModal() {
+    const auth = window.StudyHubAuth;
+    const store = window.StudyHubStore;
+    const triggerBtn = document.getElementById("navAccountBtn");
+    if (!auth || !triggerBtn) return;
+
+    function refreshNavAccountBtn() {
+      const user = auth.getCurrentUser();
+      if (user) {
+        const firstName = user.name.split(/\s+/)[0];
+        triggerBtn.innerHTML = `<span class="nav-avatar-dot">${escapeHtml(user.initials)}</span><span>${escapeHtml(firstName)}</span>`;
+      } else {
+        triggerBtn.innerHTML = `<span>Sign in</span>`;
+      }
+    }
+
+    refreshNavAccountBtn();
+
+    const overlay = document.createElement("div");
+    overlay.id = "studyHubAuthOverlay";
+    overlay.className = "search-modal-overlay";
+    overlay.hidden = true;
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Study.Hub Account");
+    document.body.appendChild(overlay);
+
+    let mode = "signin"; // signin | register
+
+    function closeModal() {
+      overlay.hidden = true;
+      document.body.classList.remove("modal-open");
+    }
+
+    function openModal(initialMode) {
+      if (initialMode) mode = initialMode;
+      renderModal();
+      overlay.hidden = false;
+      document.body.classList.add("modal-open");
+    }
+
+    function renderModal(errMsg) {
+      const user = auth.getCurrentUser();
+      const accounts = auth.getAccounts();
+
+      if (user) {
+        const prog = store ? store.getProgress() : { completedLessons: {}, questionAttempts: {}, savedStandards: [] };
+        const lessons = Object.keys(prog.completedLessons || {}).length;
+        const qs = Object.keys(prog.questionAttempts || {}).length;
+        const saved = (prog.savedStandards || []).length;
+
+        overlay.innerHTML = `
+          <div class="auth-modal">
+            <div class="auth-modal-head">
+              <div>
+                <h2>Your Study.Hub Account</h2>
+                <p class="muted-note">Progress and saved standards stay tied to this profile.</p>
+              </div>
+              <button type="button" class="btn-icon-close" id="authCloseBtn">Esc</button>
+            </div>
+
+            <div class="auth-profile-card">
+              <div class="auth-avatar-lg">${escapeHtml(user.initials)}</div>
+              <div>
+                <strong style="display:block; font-size:1rem;">${escapeHtml(user.name)}</strong>
+                <span class="muted-note">${escapeHtml(user.identifier)}</span>
+              </div>
+            </div>
+
+            <div class="dash-progress-strip" style="margin-top:0; grid-template-columns:repeat(3, minmax(0, 1fr));">
+              <div class="dash-stat-item">
+                <span class="dash-stat-num tabular">${lessons}</span>
+                <span class="dash-stat-lbl">Lessons</span>
+              </div>
+              <div class="dash-stat-item">
+                <span class="dash-stat-num tabular">${qs}</span>
+                <span class="dash-stat-lbl">Questions</span>
+              </div>
+              <div class="dash-stat-item">
+                <span class="dash-stat-num tabular">${saved}</span>
+                <span class="dash-stat-lbl">Saved</span>
+              </div>
+            </div>
+
+            <div class="auth-actions-stack">
+              <button type="button" class="btn btn-secondary" id="authExportBackupBtn">Download Account Backup (JSON)</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                <span>Restore Backup File</span>
+                <input type="file" id="authImportBackupInput" accept="application/json" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-ghost" id="authSignOutBtn">Sign Out</button>
+            </div>
+
+            <div class="auth-notice">
+              Accounts are saved in this browser only: you need to use the same browser to stay signed in, or download a backup file anytime to move your progress.
+            </div>
+          </div>
+        `;
+
+        document.getElementById("authCloseBtn").addEventListener("click", closeModal);
+        document.getElementById("authSignOutBtn").addEventListener("click", () => {
+          auth.signOut();
+          refreshNavAccountBtn();
+          closeModal();
+          showToast("Signed out to Guest mode");
+          window.location.reload();
+        });
+        document.getElementById("authExportBackupBtn").addEventListener("click", () => {
+          if (!store) return;
+          const backup = store.exportFullAccountBackup({ name: user.name, identifier: user.identifier });
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "studyhub-backup-" + user.identifier.replace(/[^a-z0-9]+/gi, "-") + ".json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Account backup downloaded");
+        });
+        document.getElementById("authImportBackupInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !store) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (store.importFullAccountBackup(parsed)) {
+                showToast("Backup restored! Refreshing...");
+                setTimeout(() => window.location.reload(), 500);
+              } else {
+                showToast("That file is not a valid Study.Hub backup");
+              }
+            } catch (err) {
+              showToast("Could not read backup file");
+            }
+          };
+          reader.readAsText(file);
+        });
+        return;
+      }
+
+      overlay.innerHTML = `
+        <div class="auth-modal">
+          <div class="auth-modal-head">
+            <div>
+              <h2>${mode === "signin" ? "Sign in to Study.Hub" : "Create a Study.Hub Account"}</h2>
+              <p class="muted-note">${mode === "signin" ? "Access your saved standards, subjects, and practice progress." : "Keep your NCEA progress separate on shared devices."}</p>
+            </div>
+            <button type="button" class="btn-icon-close" id="authCloseBtn">Esc</button>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab ${mode === "signin" ? "active" : ""}" data-auth-mode="signin">Sign In</button>
+            <button type="button" class="auth-tab ${mode === "register" ? "active" : ""}" data-auth-mode="register">Create Account</button>
+          </div>
+
+          ${errMsg ? `<div class="auth-error" role="alert">${escapeHtml(errMsg)}</div>` : ""}
+
+          ${
+            mode === "signin"
+              ? `<form id="authSignInForm" class="form-stack">
+                  <label class="field-group">
+                    <span>Username or Email</span>
+                    <input type="text" id="authLoginId" class="input" placeholder="e.g. tommy or tommy@school.nz" autocomplete="username" required />
+                  </label>
+                  <label class="field-group">
+                    <span>Password</span>
+                    <input type="password" id="authLoginPw" class="input" placeholder="Enter your password" autocomplete="current-password" required />
+                  </label>
+                  <button type="submit" class="btn btn-primary">Sign In</button>
+                </form>
+                ${
+                  accounts.length
+                    ? `<div style="margin-top:1.1rem;">
+                        <p class="settings-label">Accounts on this device</p>
+                        <div class="auth-accounts-list">
+                          ${accounts
+                            .map(
+                              (a) => `
+                              <div class="auth-account-row">
+                                <span><strong>${escapeHtml(a.name)}</strong> <span class="muted-note">${escapeHtml(a.identifier)}</span></span>
+                                <button type="button" class="btn btn-ghost btn-sm" data-prefill-id="${escapeHtml(a.identifier)}">Select</button>
+                              </div>`
+                            )
+                            .join("")}
+                        </div>
+                      </div>`
+                    : ""
+                }`
+              : `<form id="authRegisterForm" class="form-stack">
+                  <label class="field-group">
+                    <span>Your Name</span>
+                    <input type="text" id="authRegName" class="input" placeholder="e.g. Tommy Rhind" autocomplete="name" required />
+                  </label>
+                  <label class="field-group">
+                    <span>Username or Email</span>
+                    <input type="text" id="authRegId" class="input" placeholder="e.g. tommy or tommy@school.nz" autocomplete="username" required />
+                  </label>
+                  <label class="field-group">
+                    <span>Password (6+ characters)</span>
+                    <input type="password" id="authRegPw" class="input" placeholder="Create a password" autocomplete="new-password" minlength="6" required />
+                  </label>
+                  <div class="form-row-2">
+                    <label class="field-group">
+                      <span>NCEA Level</span>
+                      <select id="authRegLevel" class="select">
+                        <option value="L1">Level 1</option>
+                        <option value="L2" selected>Level 2</option>
+                        <option value="L3">Level 3</option>
+                        <option value="Scholarship">Scholarship</option>
+                      </select>
+                    </label>
+                    <label class="field-group">
+                      <span>School</span>
+                      <select id="authRegSchool" class="select">
+                        <option value="wscw" selected>WSCW</option>
+                        <option value="general">All NZ Schools</option>
+                      </select>
+                    </label>
+                  </div>
+                  <button type="submit" class="btn btn-green">Create Account</button>
+                </form>`
+          }
+
+          <div class="auth-notice">
+            You need to use the same browser to stay signed in and keep your account progress (passwords are hashed locally with SHA-256; you can also export a backup file anytime).
+          </div>
+        </div>
+      `;
+
+      document.getElementById("authCloseBtn").addEventListener("click", closeModal);
+      overlay.querySelectorAll("[data-auth-mode]").forEach((b) => {
+        b.addEventListener("click", () => {
+          mode = b.dataset.authMode;
+          renderModal();
+        });
+      });
+      overlay.querySelectorAll("[data-prefill-id]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const inp = document.getElementById("authLoginId");
+          if (inp) {
+            inp.value = b.dataset.prefillId;
+            const pw = document.getElementById("authLoginPw");
+            if (pw) pw.focus();
+          }
+        });
+      });
+
+      const signInForm = document.getElementById("authSignInForm");
+      if (signInForm) {
+        signInForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const res = await auth.signIn({
+            identifier: document.getElementById("authLoginId").value,
+            password: document.getElementById("authLoginPw").value
+          });
+          if (!res.ok) {
+            renderModal(res.error);
+            return;
+          }
+          refreshNavAccountBtn();
+          closeModal();
+          showToast("Welcome back, " + res.user.name);
+          setTimeout(() => window.location.reload(), 350);
+        });
+      }
+
+      const regForm = document.getElementById("authRegisterForm");
+      if (regForm) {
+        regForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const res = await auth.register({
+            name: document.getElementById("authRegName").value,
+            identifier: document.getElementById("authRegId").value,
+            password: document.getElementById("authRegPw").value,
+            nceaLevel: document.getElementById("authRegLevel").value,
+            schoolId: document.getElementById("authRegSchool").value,
+            keepGuestData: true
+          });
+          if (!res.ok) {
+            renderModal(res.error);
+            return;
+          }
+          refreshNavAccountBtn();
+          closeModal();
+          showToast("Account created for " + res.user.name);
+          setTimeout(() => window.location.reload(), 350);
+        });
+      }
+    }
+
+    triggerBtn.addEventListener("click", () => openModal("signin"));
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !overlay.hidden) closeModal();
+    });
+
+    window.StudyHubOpenAuth = openModal;
+  }
+
+  function initReferenceDrawer() {
+    const sheets = window.STUDYHUB_REFERENCE_SHEETS;
+    if (!Array.isArray(sheets) || !sheets.length) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "refDrawerOverlay";
+    overlay.className = "ref-drawer-overlay";
+    overlay.hidden = true;
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "NCEA Formula and Reference Sheet");
+    document.body.appendChild(overlay);
+
+    let activeId = sheets[0].id;
+
+    function mapSubjectToSheet(subjId) {
+      if (!subjId) return activeId;
+      if (["math", "physics", "chemistry", "biology"].includes(subjId)) return subjId;
+      if (["english", "history", "geography", "economics"].includes(subjId)) return "humanities";
+      return activeId;
+    }
+
+    function renderDrawer() {
+      const sheet = sheets.find((s) => s.id === activeId) || sheets[0];
+      overlay.innerHTML = `
+        <div class="ref-drawer">
+          <div class="ref-drawer-head">
+            <div>
+              <h2>NCEA Formula &amp; Reference Sheet</h2>
+              <p class="muted-note">Quick equations, reagents, and essay frameworks while you study.</p>
+            </div>
+            <button type="button" class="btn-icon-close" id="refDrawerCloseBtn">Esc</button>
+          </div>
+          <div class="ref-tabs" role="tablist">
+            ${sheets
+              .map(
+                (s) => `<button type="button" class="chip-btn ${s.id === sheet.id ? "active" : ""}" data-ref-tab="${escapeHtml(s.id)}">${escapeHtml(s.label)}</button>`
+              )
+              .join("")}
+          </div>
+          <div class="ref-note">${escapeHtml(sheet.note)}</div>
+          <div class="ref-groups">
+            ${sheet.groups
+              .map(
+                (g) => `
+                <section class="ref-group">
+                  <h3>${escapeHtml(g.title)}</h3>
+                  <div class="ref-rows">
+                    ${g.rows
+                      .map(
+                        (r) => `
+                        <div class="ref-row">
+                          <span class="ref-key">${escapeHtml(r[0])}</span>
+                          <span class="ref-val">${escapeHtml(r[1])}</span>
+                        </div>`
+                      )
+                      .join("")}
+                  </div>
+                </section>`
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("refDrawerCloseBtn").addEventListener("click", closeDrawer);
+      overlay.querySelectorAll("[data-ref-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeId = btn.dataset.refTab;
+          renderDrawer();
+        });
+      });
+    }
+
+    function openDrawer(subjHint) {
+      activeId = mapSubjectToSheet(subjHint);
+      renderDrawer();
+      overlay.hidden = false;
+      document.body.classList.add("modal-open");
+    }
+
+    function closeDrawer() {
+      overlay.hidden = true;
+      document.body.classList.remove("modal-open");
+    }
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeDrawer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !overlay.hidden) closeDrawer();
+    });
+
+    window.StudyHubOpenReference = openDrawer;
+  }
+
   // Apply appearance immediately so there is zero flash
   if (window.StudyHubStore) {
     window.StudyHubStore.applyAppearance();
@@ -604,6 +1045,8 @@
     renderNavbar();
     renderFooter();
     initSettingsControls();
+    initAccountModal();
+    initReferenceDrawer();
     initGlobalSearchModal();
     initKotareMascot();
     decorateHeaderMascots();

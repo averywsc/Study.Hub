@@ -10,113 +10,114 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2026a" />
 </head>
 <body data-page="group-finder">
   <div id="appNavbar"></div>
 
   <main class="container">
     <header class="page-header header-finder">
-      <h1>Group Finder &amp; School Spaces</h1>
-      <p>Locate Western Springs College and Ngā Puna o Waiōrea learning spaces by building and floor, join or post live study groups, and keep revision sessions focused with the built-in timer and prompts.</p>
+      <h1>School Spaces &amp; Study Groups</h1>
+      <p>Find Western Springs College and Ngā Puna o Waiōrea rooms by building and floor, join or post live study groups, or run a focused study timer.</p>
     </header>
 
-    <nav class="finder-jump-nav" aria-label="Jump to section">
-      <a href="#campusFinder" class="jump-btn">WSCW School Spaces</a>
-      <a href="#availableGroups" class="jump-btn">Available Groups</a>
-      <a href="#postGroup" class="jump-btn">Post a Group</a>
-      <a href="#studyTimer" class="jump-btn">Study Timer</a>
-      <a href="#discussionPrompts" class="jump-btn">Discussion Prompts</a>
-    </nav>
+    <div class="practice-tabs-bar" role="tablist" aria-label="School and study groups sections">
+      <button type="button" class="practice-tab active" data-gftab="spaces">WSCW School Spaces</button>
+      <button type="button" class="practice-tab" data-gftab="groups">Study Groups</button>
+      <button type="button" class="practice-tab" data-gftab="tools">Study Timer &amp; Prompts</button>
+    </div>
 
-    <!-- Western Springs College / Nga Puna o Waiorea Campus Space Finder -->
-    <section class="section-block" id="campusFinder" style="margin-top:0;">
-      <div id="campusFinderRoot"></div>
+    <!-- Tab 1: Western Springs College / Nga Puna o Waiorea School Space Finder -->
+    <section class="practice-panel active" id="gf-panel-spaces">
+      <div id="campusFinder">
+        <div id="campusFinderRoot"></div>
+      </div>
     </section>
 
-    <!-- Preserved Live Study Group Listings -->
-    <section class="section-block" id="availableGroups">
-      <div class="section-head-row">
-        <h2 class="section-heading">Available Study Groups</h2>
-        <span class="muted-note">Live student-posted sessions</span>
-      </div>
-
-      <div class="filter-bar">
-        <select id="levelFilter" class="select" aria-label="Filter by level">
-          <option value="all">All Levels</option>
-          <option value="L1">Level 1</option>
-          <option value="L2">Level 2</option>
-          <option value="L3">Level 3</option>
-        </select>
-        <select id="modeFilter" class="select" aria-label="Filter by mode">
-          <option value="all">All Modes</option>
-          <option value="online">Online</option>
-          <option value="in-person">In Person</option>
-        </select>
-      </div>
-
-      <div class="listing-grid" id="listingGrid"></div>
-    </section>
-
-    <!-- Preserved Post a Group Form (Connected to ProjectSpace PHP/MySQL Backend) -->
-    <section class="section-block" id="postGroup">
-      <h2 class="section-heading" style="margin-bottom:1rem;">Post a Study Group</h2>
-      <form class="post-form" id="postGroupForm" action="https://projectspace.nz/xbbhjgpp/submit-group.php" method="POST">
-        <div class="post-form-row">
-          <label>
-            Subject
-            <select name="subject" class="select" required>
-              <option value="Mathematics">Mathematics</option>
-              <option value="Biology">Biology</option>
-              <option value="Physics">Physics</option>
-              <option value="Chemistry">Chemistry</option>
-              <option value="History">History</option>
-              <option value="Geography">Geography</option>
-              <option value="Economics">Economics</option>
-              <option value="English">English</option>
-            </select>
-          </label>
-          <label>
-            Level
-            <select name="level" class="select" required>
-              <option value="L1">Level 1</option>
-              <option value="L2" selected>Level 2</option>
-              <option value="L3">Level 3</option>
-            </select>
-          </label>
+    <!-- Tab 2: Live Study Groups & Post Form -->
+    <section class="practice-panel" id="gf-panel-groups">
+      <div id="availableGroups">
+        <div class="section-head-row">
+          <h2 class="section-heading">Available Study Groups</h2>
+          <span class="muted-note">Live student-posted sessions</span>
         </div>
 
-        <div class="post-form-row">
-          <label>
-            Mode
-            <select name="mode" id="modeSelect" class="select" required>
-              <option value="online">Online</option>
-              <option value="in-person">In Person</option>
-            </select>
-          </label>
-          <label>
-            Time
-            <input type="text" name="time" class="input" placeholder="e.g. Wed 4:00 PM" required />
-          </label>
+        <div class="filter-bar-calm">
+          <select id="levelFilter" class="select" aria-label="Filter by level">
+            <option value="all">All Levels</option>
+            <option value="L1">Level 1</option>
+            <option value="L2">Level 2</option>
+            <option value="L3">Level 3</option>
+          </select>
+          <select id="modeFilter" class="select" aria-label="Filter by mode">
+            <option value="all">All Modes</option>
+            <option value="online">Online</option>
+            <option value="in-person">In Person</option>
+          </select>
         </div>
 
-        <label class="post-form-full">
-          <span id="joinLabel">Link to join (Zoom, Google Meet, Discord, etc.)</span>
-          <input type="text" name="join" id="joinInput" class="input" placeholder="e.g. https://meet.google.com/xxx-xxxx-xxx" required />
-        </label>
+        <div class="listing-grid" id="listingGrid"></div>
+      </div>
 
-        <label class="post-form-full" id="joinNameField">
-          <span>Link name (optional)</span>
-          <input type="text" name="join_label" id="joinNameInput" class="input" placeholder="e.g. Discord Server, Zoom Call" maxlength="60" />
-        </label>
+      <div class="section-block" id="postGroup">
+        <h2 class="section-heading" style="margin-bottom:1rem;">Post a Study Group</h2>
+        <form class="post-form" id="postGroupForm" action="https://projectspace.nz/xbbhjgpp/submit-group.php" method="POST">
+          <div class="post-form-row">
+            <label>
+              Subject
+              <select name="subject" class="select" required>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Biology">Biology</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="History">History</option>
+                <option value="Geography">Geography</option>
+                <option value="Economics">Economics</option>
+                <option value="English">English</option>
+              </select>
+            </label>
+            <label>
+              Level
+              <select name="level" class="select" required>
+                <option value="L1">Level 1</option>
+                <option value="L2" selected>Level 2</option>
+                <option value="L3">Level 3</option>
+              </select>
+            </label>
+          </div>
 
-        <p class="post-form-note">Please do not include personal contact details such as your phone number or full name.</p>
-        <button type="submit" class="btn btn-primary">Submit Group</button>
-      </form>
+          <div class="post-form-row">
+            <label>
+              Mode
+              <select name="mode" id="modeSelect" class="select" required>
+                <option value="online">Online</option>
+                <option value="in-person">In Person</option>
+              </select>
+            </label>
+            <label>
+              Time
+              <input type="text" name="time" class="input" placeholder="e.g. Wed 4:00 PM" required />
+            </label>
+          </div>
+
+          <label class="post-form-full">
+            <span id="joinLabel">Link to join (Zoom, Google Meet, Discord, etc.)</span>
+            <input type="text" name="join" id="joinInput" class="input" placeholder="e.g. https://meet.google.com/xxx-xxxx-xxx" required />
+          </label>
+
+          <label class="post-form-full" id="joinNameField">
+            <span>Link name (optional)</span>
+            <input type="text" name="join_label" id="joinNameInput" class="input" placeholder="e.g. Discord Server, Zoom Call" maxlength="60" />
+          </label>
+
+          <p class="post-form-note">Please do not include personal contact details such as your phone number or full name.</p>
+          <button type="submit" class="btn btn-primary">Submit Group</button>
+        </form>
+      </div>
     </section>
 
-    <!-- Preserved Pomodoro Study Timer & Discussion Prompts -->
-    <section class="section-block">
+    <!-- Tab 3: Pomodoro Study Timer & Discussion Prompts -->
+    <section class="practice-panel" id="gf-panel-tools">
       <div class="grid-2">
         <div id="studyTimer">
           <h2 class="section-heading" style="margin-bottom:1rem;">Study Timer</h2>
@@ -200,9 +201,13 @@
   <script src="js/data/questions-stem.js"></script>
   <script src="js/data/questions-humanities.js"></script>
   <script src="js/data/questions.js"></script>
-  <script src="js/core/storage.js"></script>
+  <script src="js/data/exam-timetable-2026.js"></script>
+  <script src="js/data/flashcards.js"></script>
+  <script src="js/data/reference-sheets.js"></script>
+  <script src="js/core/storage.js?v=2026a"></script>
+  <script src="js/core/auth.js?v=2026a"></script>
   <script src="js/core/search.js"></script>
-  <script src="js/core/shell.js"></script>
-  <script src="js/pages/group-finder-page.js"></script>
+  <script src="js/core/shell.js?v=2026a"></script>
+  <script src="js/pages/group-finder-page.js?v=2026a"></script>
 </body>
 </html>

@@ -19,13 +19,12 @@
     const qCount = window.STUDYHUB_QUESTIONS ? window.STUDYHUB_QUESTIONS.getByStandard(st.code).length : 0;
 
     return `
-      <article class="std-card ${accent}">
+      <article class="std-card">
         <div class="std-card-head">
           <div class="std-card-badges">
             <span class="pill pill-code">${esc(st.code)}</span>
             <span class="pill pill-level">${esc(st.level)}</span>
-            <span class="pill ${st.assessmentType === "External" ? "pill-ext" : "pill-int"}">${esc(st.assessmentType)}</span>
-            ${st.credits > 0 ? `<span class="pill pill-muted tabular">${st.credits} cr</span>` : `<span class="pill pill-gold">Award</span>`}
+            <span class="pill ${st.assessmentType === "External" ? "pill-ext" : "pill-int"}">${st.credits > 0 ? st.credits + " cr " : ""}${esc(st.assessmentType)}</span>
             ${st.status === "historical" ? `<span class="pill pill-warn">Historical</span>` : ""}
           </div>
           <button type="button" class="btn-save-icon ${isSaved ? "saved" : ""}" data-save-std="${esc(st.code)}" aria-label="${isSaved ? "Remove saved standard" : "Save standard"}">
@@ -36,23 +35,16 @@
         <h3 class="std-card-title">
           <a href="standard.html?code=${encodeURIComponent(st.code)}">${esc(st.title)}</a>
         </h3>
-        <p class="std-card-sub">${esc(subjLabel)}${st.isCoreGuide ? " Full Learning Guide" : " Official Course Standard"}</p>
+        <p class="std-card-sub">${esc(subjLabel)}</p>
         <p class="std-card-desc">${esc(st.overview)}</p>
-
-        ${
-          st.topics && st.topics.length
-            ? `<div class="topic-pills">${st.topics.slice(0, 4).map((t) => `<span class="topic-pill">${esc(t)}</span>`).join("")}</div>`
-            : ""
-        }
 
         <div class="std-card-foot">
           <div class="std-card-meta">
             ${lessonProg.total > 0 ? `<span class="tabular">${lessonProg.done}/${lessonProg.total} lessons</span>` : ""}
-            ${qCount > 0 ? `<span class="tabular">${qCount} practice Qs</span>` : ""}
-            ${st.nzqaYears && st.nzqaYears.length ? `<span class="tabular">${st.nzqaYears.length} NZQA paper set${st.nzqaYears.length > 1 ? "s" : ""}</span>` : ""}
+            ${qCount > 0 ? `<span class="tabular">${qCount} question${qCount === 1 ? "" : "s"}</span>` : ""}
           </div>
           <div class="std-card-actions">
-            <a href="standard.html?code=${encodeURIComponent(st.code)}" class="btn btn-primary btn-sm">Open Learning Page</a>
+            <a href="standard.html?code=${encodeURIComponent(st.code)}" class="btn btn-primary btn-sm">Open Guide</a>
           </div>
         </div>
       </article>
@@ -156,7 +148,7 @@
                   <span class="subject-code">${esc(s.code)}</span>
                 </div>
                 <div class="subject-card-meta">${esc(s.group)}</div>
-                <div class="subject-card-pct tabular">${esc(lvls)}${stdCount > 0 ? " | " + stdCount + (stdCount === 1 ? " standard" : " standards") : " | NZQA Portal"}</div>
+                <div class="subject-card-pct tabular">${esc(lvls)}${stdCount > 0 ? ", " + stdCount + (stdCount === 1 ? " standard" : " standards") : ""}</div>
               </a>`;
           })
           .join("");
@@ -181,6 +173,31 @@
     if (params.get("level") && levelSel) levelSel.value = params.get("level");
     if (params.get("subject") && subjectSel) subjectSel.value = params.get("subject");
     if (params.get("q") && searchInput) searchInput.value = params.get("q");
+
+    // Tab switching between Subjects (67) and Achievement Standards
+    function switchCurrTab(tabId) {
+      document.querySelectorAll("[data-currtab]").forEach((b) => b.classList.toggle("active", b.dataset.currtab === tabId));
+      document.querySelectorAll("#curr-panel-subjects, #curr-panel-standards").forEach((p) => {
+        p.classList.toggle("active", p.id === "curr-panel-" + tabId);
+      });
+    }
+    document.querySelectorAll("[data-currtab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchCurrTab(btn.dataset.currtab));
+    });
+    if (params.get("level") || params.get("subject") || params.get("q") || window.location.hash === "#standards") {
+      switchCurrTab("standards");
+    }
+
+    const currMoreBtn = document.getElementById("currMoreFiltersBtn");
+    const currAdvEl = document.getElementById("currAdvFilters");
+    if (currMoreBtn && currAdvEl) {
+      currMoreBtn.addEventListener("click", () => {
+        const nextHidden = !currAdvEl.hidden;
+        currAdvEl.hidden = nextHidden;
+        currMoreBtn.setAttribute("aria-expanded", String(!nextHidden));
+        currMoreBtn.textContent = nextHidden ? "More Filters" : "Hide Filters";
+      });
+    }
 
     function render() {
       const q = (searchInput.value || "").trim().toLowerCase();

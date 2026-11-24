@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About | Study.Hub</title>
   <meta name="description" content="About Study.Hub, an NCEA learning platform built for New Zealand secondary school students including Western Springs College / Ngā Puna o Waiōrea." />
-  <meta name="theme-color" content="#0e1420" />
+  <meta name="theme-color" content="#0a1019" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2026a" />
 </head>
 <body data-page="about">
   <div id="appNavbar"></div>
@@ -18,35 +18,48 @@
   <main class="container">
     <header class="page-header">
       <h1>About Study.Hub</h1>
-      <p>A unified NCEA learning platform built for Aotearoa New Zealand secondary school students, integrating achievement standard guides, interactive practice, timed exams, WSCW NCEA tools, and study group collaboration.</p>
+      <p>A calm, unified NCEA learning platform built for Aotearoa New Zealand secondary school students: bringing subjects, strand practice, timed exams, WSCW NCEA tools, and school study spaces together in one place.</p>
     </header>
 
-    <section class="section-block" style="margin-top:0; margin-bottom:1.5rem;">
+    <section class="section-block" style="margin-top:0;">
+      <div class="card feedback-card">
+        <div>
+          <span class="pill pill-accent" style="margin-bottom:8px;">Feedback &amp; Suggestions</span>
+          <h3>Have feedback or a suggestion?</h3>
+          <p style="margin-top:6px;">Spotted a mistake, want a new topic added, or have an idea to make Study.Hub better? Email me at <a href="mailto:averybeuth@gmail.com?subject=Study.Hub%20Feedback" style="font-weight:600;">averybeuth@gmail.com</a>.</p>
+        </div>
+        <div class="feedback-actions">
+          <a href="mailto:averybeuth@gmail.com?subject=Study.Hub%20Feedback" class="btn btn-primary btn-sm">Email averybeuth@gmail.com</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyFeedbackEmailBtn">Copy Email</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
       <div class="card about-mascot-card">
         <div class="about-mascot-art" id="aboutMascotSlot" aria-hidden="true"></div>
         <div class="about-mascot-body">
           <span class="pill pill-level" style="margin-bottom:8px;">Site Mascot</span>
           <h3>Meet Kōtare, the Study.Hub Mascot</h3>
-          <p style="margin-top:6px;">Inspired by the Aotearoa New Zealand kingfisher (Kōtare), our mascot represents sharp focus, patience, and clarity under pressure. Spot Kōtare perched in the corners of Study.Hub and click the companion in the bottom-right corner anytime for page-specific NCEA revision tips.</p>
+          <p style="margin-top:6px;">Inspired by the Aotearoa New Zealand kingfisher (Kōtare), our mascot represents sharp focus, patience, and clarity under exam pressure. Spot Kōtare perched in the corners of Study.Hub and click the companion in the bottom-right corner anytime for page-specific NCEA revision tips.</p>
         </div>
       </div>
     </section>
 
-    <section class="grid-3">
-      <div class="card">
-        <span class="pill pill-accent" style="margin-bottom:10px;">All 67 NCEA Subjects</span>
-        <h3>Structured Learning</h3>
-        <p style="margin-top:8px;">Covers every official NZQA NCEA subject across Levels 1 to 3 and Scholarship with dedicated learning pages, worked examples, topic practice, and verified NZQA past papers.</p>
-      </div>
-      <div class="card">
-        <span class="pill pill-code" style="margin-bottom:10px;">Western Springs College</span>
-        <h3>Integrated WSCW Tools</h3>
-        <p style="margin-top:8px;">Combines 106 official Western Springs College and Ngā Puna o Waiōrea courses, Endorsement and UE Rank Score calculators, and a 63-space School Room Finder.</p>
-      </div>
-      <div class="card">
-        <span class="pill pill-level" style="margin-bottom:10px;">Privacy-First Design</span>
-        <h3>Simple &amp; Accessible</h3>
-        <p style="margin-top:8px;">No account is required to study. Progress, saved standards, and accessibility settings (Dark Navy/Light theme, text sizing, OpenDyslexic font) stay in your browser.</p>
+    <section class="section-block">
+      <div class="grid-3">
+        <div class="card">
+          <h3>All 67 NCEA Subjects</h3>
+          <p style="margin-top:8px;">Covers every official NZQA NCEA subject across Levels 1 to 3 and Scholarship with dedicated standard pages, worked examples, 182 strand-based practice questions, and verified NZQA past papers.</p>
+        </div>
+        <div class="card">
+          <h3>Integrated WSCW Tools</h3>
+          <p style="margin-top:8px;">Combines 106 official Western Springs College and Ngā Puna o Waiōrea courses, Endorsement and UE Rank Score calculators, and a 63-space School Room Finder.</p>
+        </div>
+        <div class="card">
+          <h3>Privacy-First &amp; Accessible</h3>
+          <p style="margin-top:8px;">No account is required to study. Your progress, saved standards, and accessibility preferences (Dark/Light theme, text sizing, OpenDyslexic font) stay in your browser.</p>
+        </div>
       </div>
     </section>
 
@@ -54,11 +67,12 @@
       <div class="grid-2">
         <div class="card">
           <h3>Why Study.Hub Exists</h3>
-          <p style="margin-top:8px;">Study resources are often scattered across disconnected sites without clear NCEA structure, and figuring out credits, endorsements, school study spaces, or exam technique takes too much guesswork. Study.Hub brings learning, practice, planning, and collaboration into one calm, focused space.</p>
+          <p style="margin-top:8px;">Study resources are often scattered across disconnected sites without clear NCEA structure, and figuring out credits, endorsements, school study spaces, or exam technique takes too much guesswork. Study.Hub keeps learning, practice, planning, and collaboration in one quiet space.</p>
         </div>
         <div class="card">
           <h3>Portfolio &amp; Attribution</h3>
-          <p style="margin-top:8px;"><a href="https://averybeuth.xyz/" target="_blank" rel="noopener noreferrer" style="font-weight:600;">https://averybeuth.xyz/</a></p>
+          <p style="margin-top:8px;">Portfolio: <a href="https://averybeuth.xyz/" target="_blank" rel="noopener noreferrer" style="font-weight:600;">https://averybeuth.xyz/</a></p>
+          <p style="margin-top:8px;">Feedback: <a href="mailto:averybeuth@gmail.com" style="font-weight:600;">averybeuth@gmail.com</a></p>
           <p style="margin-top:10px;">Official examination papers and exemplars link directly to <a href="https://www.nzqa.govt.nz/" target="_blank" rel="noopener noreferrer">NZQA</a>.</p>
         </div>
       </div>
@@ -75,8 +89,27 @@
   <script src="js/data/questions-stem.js"></script>
   <script src="js/data/questions-humanities.js"></script>
   <script src="js/data/questions.js"></script>
-  <script src="js/core/storage.js"></script>
+  <script src="js/data/exam-timetable-2026.js"></script>
+  <script src="js/data/flashcards.js"></script>
+  <script src="js/data/reference-sheets.js"></script>
+  <script src="js/core/storage.js?v=2026a"></script>
+  <script src="js/core/auth.js?v=2026a"></script>
   <script src="js/core/search.js"></script>
-  <script src="js/core/shell.js"></script>
+  <script src="js/core/shell.js?v=2026a"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var btn = document.getElementById("copyFeedbackEmailBtn");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("averybeuth@gmail.com").then(function () {
+            if (window.StudyHubUI) window.StudyHubUI.showToast("Copied averybeuth@gmail.com");
+          });
+        } else {
+          if (window.StudyHubUI) window.StudyHubUI.showToast("Email: averybeuth@gmail.com");
+        }
+      });
+    });
+  </script>
 </body>
 </html>

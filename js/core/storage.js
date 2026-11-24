@@ -11,12 +11,28 @@
     theme: "theme",
     textSize: "textSize",
     font: "font",
+    activeAccount: "studyhub_active_account_id",
     profile: "studyhub_profile_v2",
     progress: "studyhub_progress_v2",
     wscwPlanner: "studyhub_wscw_planner_v2",
+    myExams: "studyhub_my_exams_2026",
+    flashcards: "studyhub_flashcards_v1",
     teacher: "studyhub_teacher_v2",
     teacherSession: "studyhub_teacher_unlocked"
   };
+
+  function getActiveAccountId() {
+    try {
+      return localStorage.getItem(KEYS.activeAccount) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function scopedKey(baseKey) {
+    const uid = getActiveAccountId();
+    return uid ? "studyhub_u_" + uid + "_" + baseKey : baseKey;
+  }
 
   function safeRead(key, fallback) {
     try {
@@ -115,17 +131,17 @@
 
     // --- Student Profile ---
     getProfile() {
-      return Object.assign({}, DEFAULT_PROFILE, safeRead(KEYS.profile, {}));
+      return Object.assign({}, DEFAULT_PROFILE, safeRead(scopedKey(KEYS.profile), {}));
     },
     updateProfile(patch) {
       const next = Object.assign(this.getProfile(), patch);
-      safeWrite(KEYS.profile, next);
+      safeWrite(scopedKey(KEYS.profile), next);
       return next;
     },
 
     // --- Learning Progress ---
     getProgress() {
-      const raw = safeRead(KEYS.progress, {});
+      const raw = safeRead(scopedKey(KEYS.progress), {});
       return Object.assign({}, DEFAULT_PROGRESS, raw, {
         savedStandards: Array.isArray(raw.savedStandards) ? raw.savedStandards : [],
         recentStandards: Array.isArray(raw.recentStandards) ? raw.recentStandards : [],
@@ -138,7 +154,7 @@
       });
     },
     saveProgress(progress) {
-      safeWrite(KEYS.progress, progress);
+      safeWrite(scopedKey(KEYS.progress), progress);
     },
 
     logActivity(type, title, detail, link) {
@@ -349,15 +365,127 @@
 
     // --- WSCW Course Planner Persistence ---
     getWscwPlanner() {
-      return safeRead(KEYS.wscwPlanner, null);
+      return safeRead(scopedKey(KEYS.wscwPlanner), null);
     },
     saveWscwPlanner(stateObj) {
-      safeWrite(KEYS.wscwPlanner, stateObj);
+      safeWrite(scopedKey(KEYS.wscwPlanner), stateObj);
+    },
+
+    // --- 2026 Exam Countdown & Personal Exam Planner ---
+    getMyExams() {
+      const list = safeRead(scopedKey(KEYS.myExams), []);
+      return Array.isArray(list) ? list : [];
+    },
+    toggleMyExam(examId) {
+      const list = this.getMyExams();
+      const idx = list.indexOf(examId);
+      let added;
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        added = false;
+      } else {
+        list.push(examId);
+        added = true;
+      }
+      safeWrite(scopedKey(KEYS.myExams), list);
+      return added;
+    },
+    isMyExam(examId) {
+      return this.getMyExams().includes(examId);
+    },
+
+    // --- Spaced Repetition Flashcards (SRS) & Custom Cards ---
+    getFlashcardStore() {
+      const raw = safeRead(scopedKey(KEYS.flashcards), {});
+      return {
+        reviews: raw && raw.reviews && typeof raw.reviews === "object" ? raw.reviews : {},
+        custom: raw && Array.isArray(raw.custom) ? raw.custom : []
+      };
+    },
+    saveFlashcardStore(data) {
+      safeWrite(scopedKey(KEYS.flashcards), data);
+    },
+    recordFlashcardReview(cardId, rating) {
+      // rating: "again" | "good" | "easy"
+      const fs = this.getFlashcardStore();
+      const prev = fs.reviews[cardId] || { intervalDays: 0, reps: 0 };
+      const now = Date.now();
+      let intervalDays = 0;
+      let reps = prev.reps || 0;
+      if (rating === "again") {
+        intervalDays = 0;
+        reps = 0;
+      } else if (rating === "good") {
+        reps += 1;
+        intervalDays = reps === 1 ? 1 : reps === 2 ? 3 : Math.min(30, Math.round((prev.intervalDays || 2) * 1.9));
+      } else {
+        reps += 1;
+        intervalDays = reps === 1 ? 4 : Math.min(45, Math.round((prev.intervalDays || 4) * 2.4));
+      }
+      fs.reviews[cardId] = {
+        reps,
+        intervalDays,
+        lastRating: rating,
+        lastReviewedAt: new Date(now).toISOString(),
+        dueAt: new Date(now + intervalDays * 86400000).toISOString()
+      };
+      this.saveFlashcardStore(fs);
+      return fs.reviews[cardId];
+    },
+    addCustomFlashcard(card) {
+      const fs = this.getFlashcardStore();
+      const item = Object.assign({ id: "fc-custom-" + Date.now().toString(36), isCustom: true }, card);
+      fs.custom.unshift(item);
+      this.saveFlashcardStore(fs);
+      return item;
+    },
+    deleteCustomFlashcard(cardId) {
+      const fs = this.getFlashcardStore();
+      fs.custom = fs.custom.filter((c) => c.id !== cardId);
+      delete fs.reviews[cardId];
+      this.saveFlashcardStore(fs);
+    },
+
+    // --- Full Account Data Export / Import / Migration ---
+    getActiveAccountId,
+    migrateGuestToAccount(uid, profileOverrides) {
+      if (!uid) return;
+      const guestProfile = Object.assign({}, DEFAULT_PROFILE, safeRead(KEYS.profile, {}), profileOverrides || {});
+      const guestProgress = safeRead(KEYS.progress, null);
+      const guestWscw = safeRead(KEYS.wscwPlanner, null);
+      const guestExams = safeRead(KEYS.myExams, null);
+      const guestCards = safeRead(KEYS.flashcards, null);
+      safeWrite("studyhub_u_" + uid + "_" + KEYS.profile, guestProfile);
+      if (guestProgress) safeWrite("studyhub_u_" + uid + "_" + KEYS.progress, guestProgress);
+      if (guestWscw) safeWrite("studyhub_u_" + uid + "_" + KEYS.wscwPlanner, guestWscw);
+      if (guestExams) safeWrite("studyhub_u_" + uid + "_" + KEYS.myExams, guestExams);
+      if (guestCards) safeWrite("studyhub_u_" + uid + "_" + KEYS.flashcards, guestCards);
+    },
+    exportFullAccountBackup(accountMeta) {
+      return {
+        schema: "studyhub-account-backup-v1",
+        exportedAt: new Date().toISOString(),
+        account: accountMeta || null,
+        profile: this.getProfile(),
+        progress: this.getProgress(),
+        wscwPlanner: this.getWscwPlanner(),
+        myExams: this.getMyExams(),
+        flashcards: this.getFlashcardStore()
+      };
+    },
+    importFullAccountBackup(payload) {
+      if (!payload || payload.schema !== "studyhub-account-backup-v1") return false;
+      if (payload.profile) safeWrite(scopedKey(KEYS.profile), Object.assign({}, DEFAULT_PROFILE, payload.profile));
+      if (payload.progress) safeWrite(scopedKey(KEYS.progress), Object.assign({}, DEFAULT_PROGRESS, payload.progress));
+      if (payload.wscwPlanner) safeWrite(scopedKey(KEYS.wscwPlanner), payload.wscwPlanner);
+      if (Array.isArray(payload.myExams)) safeWrite(scopedKey(KEYS.myExams), payload.myExams);
+      if (payload.flashcards) safeWrite(scopedKey(KEYS.flashcards), payload.flashcards);
+      return true;
     },
 
     // --- Teacher Studio Workspace ---
     getTeacherData() {
-      const raw = safeRead(KEYS.teacher, {});
+      const raw = safeRead(scopedKey(KEYS.teacher), {});
       return Object.assign({}, DEFAULT_TEACHER, raw, {
         classes: Array.isArray(raw.classes) ? raw.classes : [],
         assignments: Array.isArray(raw.assignments) ? raw.assignments : [],
@@ -366,7 +494,7 @@
       });
     },
     saveTeacherData(data) {
-      safeWrite(KEYS.teacher, data);
+      safeWrite(scopedKey(KEYS.teacher), data);
     },
     hasTeacherPasscode() {
       return !!this.getTeacherData().passcodeHash;

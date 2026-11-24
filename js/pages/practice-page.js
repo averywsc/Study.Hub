@@ -46,8 +46,17 @@
     });
 
     const hash = window.location.hash.replace("#", "");
-    if (["bank", "diagnostic", "adaptive", "exam", "techniques"].includes(hash)) {
+    if (["bank", "flashcards", "diagnostic", "adaptive", "exam", "techniques"].includes(hash)) {
       switchTab(hash);
+    }
+
+    const openRefBtn = document.getElementById("openRefSheetBtn");
+    if (openRefBtn) {
+      openRefBtn.addEventListener("click", () => {
+        const subjSel = document.getElementById("qbSubject");
+        const activeSubj = subjSel && subjSel.value !== "all" ? subjSel.value : "math";
+        if (window.StudyHubOpenReference) window.StudyHubOpenReference(activeSubj);
+      });
     }
 
     // =========================================================================
@@ -183,30 +192,24 @@
       });
     }
 
+    let guideExpanded = false;
+
+    const moreFiltersBtn = document.getElementById("qbMoreFiltersBtn");
+    const advFiltersEl = document.getElementById("qbAdvancedFilters");
+    if (moreFiltersBtn && advFiltersEl) {
+      moreFiltersBtn.addEventListener("click", () => {
+        const nextHidden = !advFiltersEl.hidden;
+        advFiltersEl.hidden = nextHidden;
+        moreFiltersBtn.setAttribute("aria-expanded", String(!nextHidden));
+        moreFiltersBtn.textContent = nextHidden ? "More Filters" : "Hide Filters";
+      });
+    }
+
     function renderStudyGuideCard() {
       if (!qbStudyGuideSlot) return;
       const subj = qbSubject.value;
       if (subj === "all") {
-        qbStudyGuideSlot.innerHTML = `
-          <div class="card study-guide-banner">
-            <div>
-              <strong>Choose a subject above to unlock strand practice and tailored study guides</strong>
-              <p class="muted-note" style="margin-top:4px;">Every core NCEA subject includes 20+ worked practice questions organised by strand (e.g. Algebra, Calculus, Statistics &amp; Probability) plus revision suggestions and recommended tools like NotebookLM, Desmos, and Anki.</p>
-            </div>
-            <div class="study-guide-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="quickPickMathBtn">Try Mathematics (Algebra &amp; Stats)</button>
-              <a href="resources.html" class="btn btn-ghost btn-sm">Explore Study Tools</a>
-            </div>
-          </div>`;
-        const qMath = document.getElementById("quickPickMathBtn");
-        if (qMath) {
-          qMath.addEventListener("click", () => {
-            qbSubject.value = "math";
-            activeStrand = "all";
-            refreshSubjectUI();
-            renderQuestionBank();
-          });
-        }
+        qbStudyGuideSlot.innerHTML = "";
         return;
       }
 
@@ -219,43 +222,52 @@
       }
 
       qbStudyGuideSlot.innerHTML = `
-        <article class="card study-guide-card">
-          <div class="study-guide-header">
-            <div>
-              <span class="pill pill-level">Study Guide &amp; Revision Suggestions</span>
-              <h3 style="margin-top:6px;">${esc(guide.title)}</h3>
-              <p class="muted-note">${esc(guide.tagline)}</p>
-            </div>
-            <div class="study-guide-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="guideDiagBtn">Run ${esc(subjName)} Diagnostic</button>
-              <button type="button" class="btn btn-primary btn-sm" id="guideExamBtn">Timed ${esc(subjName)} Exam</button>
-            </div>
+        <article class="card study-guide-compact">
+          <div class="study-guide-compact-main">
+            <strong>${esc(guide.title)}</strong>
+            <span>${esc(guide.tagline)}</span>
           </div>
-          <div class="study-guide-grid">
-            <div>
-              <div class="study-guide-subhead">How to Revise Effectively</div>
-              <ul class="study-guide-list">
-                ${guide.howToRevise.map((tip) => `<li>${esc(tip)}</li>`).join("")}
-              </ul>
-            </div>
-            <div>
-              <div class="study-guide-subhead">Recommended Study Tools</div>
-              <div class="study-guide-chips">
-                ${guide.recommendedTools
-                  .map((tool) => `<a href="${esc(tool.url)}" target="_blank" rel="noopener noreferrer" class="study-guide-chip">${esc(tool.name)} &#8599;</a>`)
-                  .join("")}
-                <a href="resources.html" class="study-guide-chip">All Study Tools</a>
+          <div class="study-guide-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleGuideBodyBtn">${guideExpanded ? "Hide Study Guide" : "Study Guide &amp; Tools"}</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="guideDiagBtn">Diagnostic</button>
+            <button type="button" class="btn btn-primary btn-sm" id="guideExamBtn">Timed Exam</button>
+          </div>
+          <div class="study-guide-expanded-body" id="studyGuideExpandedBody" ${guideExpanded ? "" : "hidden"}>
+            <div class="study-guide-grid">
+              <div>
+                <div class="study-guide-subhead">How to Revise Effectively</div>
+                <ul class="study-guide-list">
+                  ${guide.howToRevise.map((tip) => `<li>${esc(tip)}</li>`).join("")}
+                </ul>
               </div>
-              <div class="study-guide-subhead">Key Achievement Standards</div>
-              <div class="study-guide-chips" style="margin-bottom:0;">
-                ${guide.topStandards
-                  .map((code) => `<a href="standard.html?code=${encodeURIComponent(code)}" class="pill pill-code">${esc(code)}</a>`)
-                  .join("")}
+              <div>
+                <div class="study-guide-subhead">Recommended Study Tools</div>
+                <div class="study-guide-chips">
+                  ${guide.recommendedTools
+                    .map((tool) => `<a href="${esc(tool.url)}" target="_blank" rel="noopener noreferrer" class="study-guide-chip">${esc(tool.name)} &#8599;</a>`)
+                    .join("")}
+                  <a href="resources.html" class="study-guide-chip">All Study Tools</a>
+                </div>
+                <div class="study-guide-subhead">Key Achievement Standards</div>
+                <div class="study-guide-chips" style="margin-bottom:0;">
+                  ${guide.topStandards
+                    .map((code) => `<a href="standard.html?code=${encodeURIComponent(code)}" class="pill pill-code">${esc(code)}</a>`)
+                    .join("")}
+                </div>
               </div>
             </div>
           </div>
         </article>`;
 
+      const toggleBtn = document.getElementById("toggleGuideBodyBtn");
+      const bodyEl = document.getElementById("studyGuideExpandedBody");
+      if (toggleBtn && bodyEl) {
+        toggleBtn.addEventListener("click", () => {
+          guideExpanded = !guideExpanded;
+          bodyEl.hidden = !guideExpanded;
+          toggleBtn.textContent = guideExpanded ? "Hide Study Guide" : "Study Guide & Tools";
+        });
+      }
       const gDiag = document.getElementById("guideDiagBtn");
       if (gDiag) gDiag.addEventListener("click", () => { if (openDiagnosticFor) openDiagnosticFor(subj, activeStrand); });
       const gExam = document.getElementById("guideExamBtn");
@@ -311,13 +323,9 @@
           <div class="q-header">
             <div class="q-badges">
               <a href="standard.html?code=${encodeURIComponent(q.standard)}" class="pill pill-code">${esc(q.standard)}</a>
-              <span class="pill pill-level">${esc(q.level)}</span>
-              <span class="pill pill-muted">${esc(subjName)}</span>
-              ${q.strand && q.strand !== q.topic ? `<span class="pill pill-level">${esc(q.strand)}</span>` : ""}
-              <span class="pill pill-muted">${esc(q.difficulty)}</span>
-              <span class="pill pill-muted">${esc(q.topic)}</span>
-              <span class="pill pill-muted">${esc(q.source)} (${esc(q.year)})</span>
-              ${prev ? `<span class="pill ${prev.lastCorrect ? "pill-a" : "pill-warn"}">${prev.lastCorrect ? "Mastered once" : "Attempted"}</span>` : ""}
+              <span class="pill pill-level">${esc(q.strand || subjName)}</span>
+              <span class="pill pill-muted">${esc(q.level)} ${esc(q.difficulty)}</span>
+              ${prev ? `<span class="pill ${prev.lastCorrect ? "pill-a" : "pill-warn"}">${prev.lastCorrect ? "Done" : "Retry"}</span>` : ""}
             </div>
             <button type="button" class="btn btn-ghost btn-sm" data-show-hint="${pfx}_${esc(q.id)}">Hint</button>
           </div>
@@ -1033,6 +1041,8 @@
       };
 
       function renderExam() {
+        const dockEl = document.getElementById("kotareDock");
+        if (dockEl) dockEl.classList.toggle("exam-quiet", examState.phase === "running");
         const history = store ? store.getProgress().examHistory : [];
 
         if (examState.phase === "setup") {
@@ -1465,6 +1475,282 @@
       } else {
         renderExam();
       }
+    }
+
+    // =========================================================================
+    // 6. SPACED-REPETITION FLASHCARDS (SRS) & CUSTOM DECKS
+    // =========================================================================
+    const fcRoot = document.getElementById("flashcardsRoot");
+    if (fcRoot && window.STUDYHUB_FLASHCARDS) {
+      let fcSubject = params.get("subject") && CORE_ORDER.includes(params.get("subject")) ? params.get("subject") : "all";
+      let fcDueOnly = true;
+      let fcFlipped = false;
+      let fcSessionQueue = [];
+      let fcCurrentId = null;
+
+      function getAllCards() {
+        const custom = store && store.getFlashcardStore ? store.getFlashcardStore().custom : [];
+        return custom.concat(window.STUDYHUB_FLASHCARDS.items);
+      }
+
+      function isCardDue(card, reviews) {
+        const r = reviews[card.id];
+        if (!r || !r.dueAt) return true;
+        return new Date(r.dueAt).getTime() <= Date.now();
+      }
+
+      function buildQueue() {
+        const reviews = store && store.getFlashcardStore ? store.getFlashcardStore().reviews : {};
+        const all = getAllCards().filter((c) => {
+          if (fcSubject === "custom") return !!c.isCustom;
+          if (fcSubject !== "all" && c.subject !== fcSubject) return false;
+          return true;
+        });
+        const due = all.filter((c) => isCardDue(c, reviews));
+        const pool = fcDueOnly && due.length ? due : all;
+        fcSessionQueue = pool.map((c) => c.id);
+        fcCurrentId = fcSessionQueue[0] || null;
+        fcFlipped = false;
+      }
+
+      buildQueue();
+
+      function renderFlashcards() {
+        const fs = store && store.getFlashcardStore ? store.getFlashcardStore() : { reviews: {}, custom: [] };
+        const allCards = getAllCards();
+        const subjCards = allCards.filter((c) => {
+          if (fcSubject === "custom") return !!c.isCustom;
+          return fcSubject === "all" || c.subject === fcSubject;
+        });
+        const dueCards = subjCards.filter((c) => isCardDue(c, fs.reviews));
+        const masteredCount = subjCards.filter((c) => fs.reviews[c.id] && fs.reviews[c.id].intervalDays >= 3).length;
+
+        if (fcCurrentId && !subjCards.some((c) => c.id === fcCurrentId)) {
+          buildQueue();
+        }
+        const currentCard = subjCards.find((c) => c.id === fcCurrentId) || null;
+        const deckPills = [
+          { id: "all", label: "All Decks", cnt: allCards.length },
+          ...CORE_ORDER.map((id) => ({
+            id,
+            label: id === "math" ? "Mathematics" : (cur.subjectsById[id] ? cur.subjectsById[id].name : id),
+            cnt: allCards.filter((c) => c.subject === id).length
+          })),
+          { id: "custom", label: "My Cards", cnt: fs.custom.length }
+        ];
+
+        fcRoot.innerHTML = `
+          <div class="section-head-row">
+            <div>
+              <h2 class="section-heading">Spaced-Repetition Flashcards</h2>
+              <p class="muted-note">Active recall decks across every core NCEA subject. Rate each card to schedule your next review automatically.</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="pill pill-a tabular">${dueCards.length} due now</span>
+              <span class="pill pill-muted tabular">${masteredCount}/${subjCards.length} strong</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="fcToggleModeBtn">${fcDueOnly ? "Mode: Due First" : "Mode: All Cards"}</button>
+            </div>
+          </div>
+
+          <div class="subject-pill-rail" role="group" aria-label="Filter flashcard decks">
+            ${deckPills
+              .map(
+                (d) => `<button type="button" class="subject-pill ${fcSubject === d.id ? "active" : ""}" data-fc-subj="${esc(d.id)}">${esc(d.label)} <span class="pill-cnt tabular">${d.cnt}</span></button>`
+              )
+              .join("")}
+          </div>
+
+          <div class="fc-layout">
+            <div class="fc-stage">
+              ${
+                currentCard
+                  ? `<button type="button" class="fc-card ${fcFlipped ? "is-back" : ""}" id="fcFlipCardBtn" aria-label="Flip flashcard">
+                      <div class="fc-card-top">
+                        <span class="fc-side-tag">${fcFlipped ? "Answer &amp; Explanation" : "Question / Prompt"}</span>
+                        <div class="q-badges">
+                          ${currentCard.standard ? `<span class="pill pill-code">${esc(currentCard.standard)}</span>` : ""}
+                          <span class="pill pill-muted">${esc(currentCard.strand || currentCard.subject)}</span>
+                        </div>
+                      </div>
+                      <div class="fc-card-body">${esc(fcFlipped ? currentCard.back : currentCard.front)}</div>
+                      <div class="fc-card-foot">
+                        <span>${fcFlipped ? "Rate how well you recalled this below" : "Click card or press Space to reveal answer"}</span>
+                        <span class="tabular">${fcSessionQueue.length} left in queue</span>
+                      </div>
+                    </button>
+                    ${
+                      fcFlipped
+                        ? `<div class="fc-rating-row">
+                            <button type="button" class="fc-rate-btn fc-rate-again" data-fc-rate="again">Again <span>Review again now (1)</span></button>
+                            <button type="button" class="fc-rate-btn fc-rate-good" data-fc-rate="good">Good <span>Next review in 1-3d (2)</span></button>
+                            <button type="button" class="fc-rate-btn fc-rate-easy" data-fc-rate="easy">Easy <span>Next review in 4d+ (3)</span></button>
+                          </div>`
+                        : `<div style="display:flex; justify-content:space-between; gap:8px;">
+                            <button type="button" class="btn btn-primary" id="fcRevealBtn">Show Answer</button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="fcSkipBtn">Skip Card</button>
+                          </div>`
+                    }`
+                  : `<div class="card empty-state">
+                      <h3>Deck complete for now!</h3>
+                      <p class="muted-note" style="margin:8px 0 14px;">You have reviewed all cards in this filter. Switch to another subject, create your own custom card, or review all cards again.</p>
+                      <button type="button" class="btn btn-primary btn-sm" id="fcResetDeckBtn">Study All Cards in Deck</button>
+                    </div>`
+              }
+            </div>
+
+            <aside class="card">
+              <h3>Create a Custom Flashcard</h3>
+              <p class="muted-note" style="margin:4px 0 12px;">Add quotes, definitions, or formulas from class. Saved to your browser/account.</p>
+              <form id="fcCreateForm" class="form-stack">
+                <label class="field-group">
+                  <span>Subject</span>
+                  <select id="fcNewSubj" class="select">
+                    ${CORE_ORDER.map((id) => `<option value="${esc(id)}" ${fcSubject === id ? "selected" : ""}>${esc(id === "math" ? "Mathematics" : (cur.subjectsById[id] ? cur.subjectsById[id].name : id))}</option>`).join("")}
+                  </select>
+                </label>
+                <label class="field-group">
+                  <span>Front (Question or Term)</span>
+                  <input type="text" id="fcNewFront" class="input" placeholder="e.g. What is Zaitsev's rule?" required />
+                </label>
+                <label class="field-group">
+                  <span>Back (Answer)</span>
+                  <textarea id="fcNewBack" class="textarea" rows="3" placeholder="e.g. In elimination, H is preferentially removed from the carbon with fewer H atoms." required></textarea>
+                </label>
+                <button type="submit" class="btn btn-green btn-sm">Add to Deck</button>
+              </form>
+
+              ${
+                fs.custom.length
+                  ? `<div style="margin-top:1.15rem;">
+                      <div class="study-guide-subhead">Your Custom Cards (${fs.custom.length})</div>
+                      <div class="history-list">
+                        ${fs.custom
+                          .slice(0, 5)
+                          .map(
+                            (c) => `
+                            <div class="history-row">
+                              <span style="font-size:0.84rem;">${esc(c.front.slice(0, 48))}${c.front.length > 48 ? "..." : ""}</span>
+                              <button type="button" class="btn btn-ghost btn-sm" data-fc-del="${esc(c.id)}">Remove</button>
+                            </div>`
+                          )
+                          .join("")}
+                      </div>
+                    </div>`
+                  : ""
+              }
+            </aside>
+          </div>
+        `;
+
+        fcRoot.querySelectorAll("[data-fc-subj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            fcSubject = btn.dataset.fcSubj;
+            buildQueue();
+            renderFlashcards();
+          });
+        });
+
+        const toggleModeBtn = document.getElementById("fcToggleModeBtn");
+        if (toggleModeBtn) {
+          toggleModeBtn.addEventListener("click", () => {
+            fcDueOnly = !fcDueOnly;
+            buildQueue();
+            renderFlashcards();
+          });
+        }
+
+        const flipFn = () => {
+          fcFlipped = !fcFlipped;
+          renderFlashcards();
+        };
+        const flipBtn = document.getElementById("fcFlipCardBtn");
+        if (flipBtn) flipBtn.addEventListener("click", flipFn);
+        const revBtn = document.getElementById("fcRevealBtn");
+        if (revBtn) revBtn.addEventListener("click", flipFn);
+
+        const skipBtn = document.getElementById("fcSkipBtn");
+        if (skipBtn) {
+          skipBtn.addEventListener("click", () => {
+            if (fcSessionQueue.length > 1) {
+              const first = fcSessionQueue.shift();
+              fcSessionQueue.push(first);
+              fcCurrentId = fcSessionQueue[0];
+              fcFlipped = false;
+              renderFlashcards();
+            }
+          });
+        }
+
+        const resetBtn = document.getElementById("fcResetDeckBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            fcDueOnly = false;
+            buildQueue();
+            renderFlashcards();
+          });
+        }
+
+        fcRoot.querySelectorAll("[data-fc-rate]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!currentCard) return;
+            const rating = btn.dataset.fcRate;
+            if (store && store.recordFlashcardReview) store.recordFlashcardReview(currentCard.id, rating);
+            fcSessionQueue.shift();
+            if (rating === "again") {
+              fcSessionQueue.splice(Math.min(2, fcSessionQueue.length), 0, currentCard.id);
+            } else if (rating === "easy" && window.StudyHubUI && window.StudyHubUI.kotareCheer) {
+              window.StudyHubUI.kotareCheer("Locked in!");
+            }
+            fcCurrentId = fcSessionQueue[0] || null;
+            fcFlipped = false;
+            renderFlashcards();
+          });
+        });
+
+        const createForm = document.getElementById("fcCreateForm");
+        if (createForm) {
+          createForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!store || !store.addCustomFlashcard) return;
+            const subj = document.getElementById("fcNewSubj").value;
+            const front = document.getElementById("fcNewFront").value.trim();
+            const back = document.getElementById("fcNewBack").value.trim();
+            if (!front || !back) return;
+            const created = store.addCustomFlashcard({ subject: subj, strand: "Custom", standard: "", front, back });
+            if (window.StudyHubUI) window.StudyHubUI.showToast("Custom flashcard added");
+            fcSessionQueue.unshift(created.id);
+            fcCurrentId = created.id;
+            fcFlipped = false;
+            renderFlashcards();
+          });
+        }
+
+        fcRoot.querySelectorAll("[data-fc-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (store && store.deleteCustomFlashcard) store.deleteCustomFlashcard(btn.dataset.fcDel);
+            buildQueue();
+            renderFlashcards();
+          });
+        });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        const panel = document.getElementById("panel-flashcards");
+        if (!panel || !panel.classList.contains("active")) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          const btn = document.getElementById("fcFlipCardBtn");
+          if (btn) btn.click();
+        } else if (fcFlipped && (e.key === "1" || e.key === "2" || e.key === "3")) {
+          const map = { "1": "again", "2": "good", "3": "easy" };
+          const rBtn = fcRoot.querySelector('[data-fc-rate="' + map[e.key] + '"]');
+          if (rBtn) rBtn.click();
+        }
+      });
+
+      renderFlashcards();
     }
 
     // =========================================================================

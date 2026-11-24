@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2026a" />
 </head>
 <body data-page="practice">
   <div id="appNavbar"></div>
@@ -23,10 +23,12 @@
 
     <div class="practice-tabs-bar" role="tablist" aria-label="Practice modes">
       <button type="button" class="practice-tab active" data-ptab="bank">Question Bank</button>
+      <button type="button" class="practice-tab" data-ptab="flashcards">Flashcards (SRS)</button>
       <button type="button" class="practice-tab" data-ptab="diagnostic">Diagnostics</button>
-      <button type="button" class="practice-tab" data-ptab="adaptive">Adaptive Practice &amp; Mastery</button>
-      <button type="button" class="practice-tab" data-ptab="exam">Timed Exam Mode</button>
-      <button type="button" class="practice-tab" data-ptab="techniques">Exam Techniques</button>
+      <button type="button" class="practice-tab" data-ptab="adaptive">Adaptive Practice</button>
+      <button type="button" class="practice-tab" data-ptab="exam">Timed Exam</button>
+      <button type="button" class="practice-tab" data-ptab="techniques">Techniques</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="openRefSheetBtn" style="margin-left:auto;">Formula &amp; Reference Sheet</button>
     </div>
 
     <!-- Panel 1: Central Question Bank -->
@@ -43,7 +45,7 @@
       <div class="strand-pill-bar" id="qbStrandPills" role="group" aria-label="Filter practice by strand" hidden></div>
       <div id="qbStudyGuideSlot"></div>
 
-      <div class="filter-bar">
+      <div class="filter-bar-calm">
         <input type="search" id="qbSearch" class="input" placeholder="Search questions, strands, or standards..." aria-label="Search questions" />
         <select id="qbLevel" class="select" aria-label="Level">
           <option value="all">All Levels</option>
@@ -52,6 +54,9 @@
           <option value="L3">Level 3</option>
           <option value="Scholarship">Scholarship</option>
         </select>
+        <button type="button" id="qbMoreFiltersBtn" class="btn btn-secondary btn-sm" aria-expanded="false">More Filters</button>
+      </div>
+      <div class="filter-bar-advanced" id="qbAdvancedFilters" hidden>
         <select id="qbSubject" class="select" aria-label="Subject">
           <option value="all">All Subjects</option>
           <option value="math">Mathematics</option>
@@ -93,6 +98,11 @@
       </div>
     </section>
 
+    <!-- Panel 1b: Spaced Repetition Flashcards -->
+    <section class="practice-panel" id="panel-flashcards">
+      <div id="flashcardsRoot"></div>
+    </section>
+
     <!-- Panel 2: Diagnostic Assessments -->
     <section class="practice-panel" id="panel-diagnostic">
       <div id="diagnosticRoot"></div>
@@ -130,9 +140,13 @@
   <script src="js/data/questions-stem.js"></script>
   <script src="js/data/questions-humanities.js"></script>
   <script src="js/data/questions.js"></script>
-  <script src="js/core/storage.js"></script>
+  <script src="js/data/exam-timetable-2026.js"></script>
+  <script src="js/data/flashcards.js"></script>
+  <script src="js/data/reference-sheets.js"></script>
+  <script src="js/core/storage.js?v=2026a"></script>
+  <script src="js/core/auth.js?v=2026a"></script>
   <script src="js/core/search.js"></script>
-  <script src="js/core/shell.js"></script>
-  <script src="js/pages/practice-page.js"></script>
+  <script src="js/core/shell.js?v=2026a"></script>
+  <script src="js/pages/practice-page.js?v=2026a"></script>
 </body>
 </html>
