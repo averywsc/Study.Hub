@@ -9,13 +9,21 @@
 
   const SITE_PAGES = [
     { title: "Student Dashboard", url: "index.html", category: "Pages", subtitle: "Home overview, progress, saved standards, and subject shortcuts" },
-    { title: "NCEA Curriculum Explorer", url: "curriculum.html", category: "Pages", subtitle: "Browse Level 1, Level 2, Level 3, and NZ Scholarship standards" },
-    { title: "Practice, Question Bank & Timed Exams", url: "practice.html", category: "Pages", subtitle: "Central question bank, diagnostics, adaptive practice, techniques, and timed exam mode" },
-    { title: "WSCW NCEA Guide & Calculators", url: "ncea-guide.html", category: "Pages", subtitle: "Course credit planner, N0-E8 scale, Endorsements, UE Rank Score calculator, and Glossary" },
-    { title: "Group Finder & School Spaces", url: "group-finder.html", category: "Pages", subtitle: "Live study groups, Western Springs College room finder, Pomodoro timer, and discussion prompts" },
-    { title: "Resource Hub", url: "resources.html", category: "Pages", subtitle: "Verified NZ educational websites, tools, and subject library" },
+    { title: "NCEA Subjects & Standards", url: "curriculum.html", category: "Pages", subtitle: "All 67 official NZQA NCEA subjects across Levels 1 to 3 and Scholarship" },
+    { title: "Practice, Flashcards & Timed Exams", url: "practice.html", category: "Pages", subtitle: "182 strand questions, 80 SRS flashcards, diagnostics, adaptive practice, and timed exam mode" },
+    { title: "Spaced-Repetition Flashcards (SRS)", url: "practice.html#flashcards", category: "Pages", subtitle: "Active recall flashcard decks across all 8 core NCEA subjects plus custom cards" },
+    { title: "2026 NZQA Exam Timetable & Countdown", url: "ncea-guide.html#timetable", category: "Pages", subtitle: "All 127 official 2026 NCEA exam sessions, personal countdown, .ics export, and CAA windows" },
+    { title: "NCEA Guide & Calculators", url: "ncea-guide.html", category: "Pages", subtitle: "WSCW course planner, N0-E8 scale, Endorsements, UE Rank Score calculator, and Glossary" },
+    { title: "School Spaces & Study Groups", url: "group-finder.html", category: "Pages", subtitle: "16 Aotearoa NZ schools, 63 WSCW rooms, live study groups, Pomodoro timer, and prompts" },
+    { title: "Resource Hub", url: "resources.html", category: "Pages", subtitle: "36 verified study tools including NotebookLM, Anki, Desmos, and NZGrapher" },
     { title: "Teacher Studio", url: "teacher.html", category: "Pages", subtitle: "Class management, assignments, student progress, and practice assessment builder" },
-    { title: "About Study.Hub", url: "about.html", category: "Pages", subtitle: "Platform overview, privacy information, and credits" }
+    { title: "About Study.Hub & Feedback", url: "about.html", category: "Pages", subtitle: "Meet Kōtare mascot, feedback email, and portfolio" }
+  ];
+
+  const QUICK_COMMANDS = [
+    { title: "Open Formula & Reference Sheet", action: "open-ref", category: "Commands", badge: "Shift+R", subtitle: "Quick Maths, Physics, Chemistry, Biology, and Humanities cheat sheets" },
+    { title: "Toggle Dark / Light Theme", action: "toggle-theme", category: "Commands", badge: "Theme", subtitle: "Switch instantly between Kōtare Midnight Navy and Light mode" },
+    { title: "Sign In or Manage Account", action: "open-auth", category: "Commands", badge: "Account", subtitle: "Open Study.Hub local account sign-in, profile stats, or JSON backup" }
   ];
 
   let cachedIndex = null;
@@ -23,6 +31,19 @@
   function buildIndex() {
     if (cachedIndex) return cachedIndex;
     const entries = [];
+
+    // 0. Quick Commands
+    QUICK_COMMANDS.forEach((c) => {
+      entries.push({
+        category: "Commands",
+        title: c.title,
+        subtitle: c.subtitle,
+        url: "#",
+        action: c.action,
+        badge: c.badge,
+        searchText: (c.title + " " + c.subtitle + " command shortcut formula theme login").toLowerCase()
+      });
+    });
 
     // 1. Pages
     SITE_PAGES.forEach((p) => {
@@ -119,18 +140,31 @@
       });
     }
 
-    // 5. School Locations (WSCW)
-    if (window.STUDYHUB_SCHOOLS && window.STUDYHUB_SCHOOLS.wscw) {
-      window.STUDYHUB_SCHOOLS.wscw.locations.forEach((loc) => {
+    // 5. Aotearoa NZ Schools & WSCW Locations
+    if (window.STUDYHUB_SCHOOLS) {
+      Object.values(window.STUDYHUB_SCHOOLS).forEach((s) => {
         entries.push({
-          category: "Locations",
-          title: loc.name,
-          subtitle: loc.building + " (" + loc.floor + ", " + loc.category + ")",
-          url: "group-finder.html?location=" + encodeURIComponent(loc.id) + "#campusFinder",
-          badge: loc.floor,
-          searchText: (loc.name + " " + loc.building + " " + loc.floor + " " + loc.category + " wscw western springs").toLowerCase()
+          category: "Schools",
+          title: s.name,
+          subtitle: s.region + " (" + (s.qualifications || "NCEA") + ")",
+          url: "group-finder.html",
+          action: "select-school:" + s.id,
+          badge: s.shortName || "School",
+          searchText: (s.name + " " + s.shortName + " " + s.region + " school college high").toLowerCase()
         });
       });
+      if (window.STUDYHUB_SCHOOLS.wscw) {
+        window.STUDYHUB_SCHOOLS.wscw.locations.forEach((loc) => {
+          entries.push({
+            category: "Locations",
+            title: loc.name,
+            subtitle: loc.building + " (" + loc.floor + ", " + loc.category + ")",
+            url: "group-finder.html?location=" + encodeURIComponent(loc.id) + "#campusFinder",
+            badge: loc.floor,
+            searchText: (loc.name + " " + loc.building + " " + loc.floor + " " + loc.category + " wscw western springs").toLowerCase()
+          });
+        });
+      }
     }
 
     // 6. WSCW Courses
@@ -159,9 +193,9 @@
     const cat = categoryFilter || "All";
 
     if (!q) {
-      // Return curated quick suggestions
-      const quick = index.filter((e) => e.category === "Pages" || e.category === "Subjects");
-      return cat === "All" ? quick.slice(0, 10) : index.filter((e) => e.category === cat).slice(0, 12);
+      // Return curated quick suggestions & commands
+      const quick = index.filter((e) => e.category === "Commands" || e.category === "Pages" || e.category === "Subjects");
+      return cat === "All" ? quick.slice(0, 12) : index.filter((e) => e.category === cat).slice(0, 12);
     }
 
     const tokens = q.split(/\s+/).filter(Boolean);
@@ -194,7 +228,7 @@
   }
 
   window.StudyHubSearch = {
-    categories: ["All", "Subjects", "Standards", "Topics", "Questions", "Resources", "Locations", "WSCW Courses", "NCEA Guide", "Pages"],
+    categories: ["All", "Commands", "Subjects", "Standards", "Topics", "Questions", "Resources", "Schools", "Locations", "WSCW Courses", "NCEA Guide", "Pages"],
     search,
     resetIndex() {
       cachedIndex = null;

@@ -24,13 +24,57 @@
       const profile = window.StudyHubStore ? window.StudyHubStore.getProfile() : { schoolId: "wscw" };
       const school = window.STUDYHUB_SCHOOLS[profile.schoolId] || window.STUDYHUB_SCHOOLS.wscw;
 
+      const allSchools = Object.values(window.STUDYHUB_SCHOOLS);
+      const schoolSwitcherHtml = `
+        <div class="card" style="margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+          <div>
+            <span class="pill pill-accent">${esc(school.region)}</span>
+            <h3 style="margin-top:6px;">${esc(school.name)}</h3>
+            <p class="muted-note" style="margin-top:2px;">${esc(school.note)}</p>
+          </div>
+          <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+            <select id="inlineSchoolSwitch" class="select" aria-label="Switch Aotearoa NZ school">
+              ${allSchools.map((s) => `<option value="${esc(s.id)}" ${s.id === school.id ? "selected" : ""}>${esc(s.name)}${s.hasCampusFinder ? " (63 rooms mapped)" : ""}</option>`).join("")}
+            </select>
+            ${school.website ? `<a href="${esc(school.website)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">School Site &#8599;</a>` : ""}
+          </div>
+        </div>`;
+
+      function bindInlineSchoolSwitch() {
+        const sw = document.getElementById("inlineSchoolSwitch");
+        if (!sw) return;
+        sw.addEventListener("change", () => {
+          if (window.StudyHubStore) window.StudyHubStore.updateProfile({ schoolId: sw.value });
+          const gSel = document.getElementById("globalSchoolSelect");
+          if (gSel) gSel.value = sw.value;
+          if (window.StudyHubUI) window.StudyHubUI.showToast("Switched school profile");
+          document.dispatchEvent(new CustomEvent("studyhub:school-changed", { detail: { schoolId: sw.value } }));
+        });
+      }
+
       if (!school.hasCampusFinder) {
+        const mailSubj = encodeURIComponent("Add School Spaces & Courses - " + school.name);
         root.innerHTML = `
-          <div class="card">
-            <h3>School Space Finder</h3>
-            <p class="muted-note">You are currently in <strong>${esc(school.name)}</strong> mode. Switch your School Profile in Settings (or below) to <strong>Western Springs College / Ngā Puna o Waiōrea</strong> to browse all 63 school spaces, Ken Havill Centre floors, and Waiōrea Tari / Waioteao rooms.</p>
-            <button type="button" class="btn btn-primary btn-sm" id="switchToWscwBtn" style="margin-top:12px;">Switch to Western Springs College / Ngā Puna o Waiōrea</button>
+          ${schoolSwitcherHtml}
+          <div class="grid-2">
+            <div class="card">
+              <span class="pill pill-level" style="margin-bottom:8px;">${esc(school.qualifications || "NCEA Levels 1 to 3")}</span>
+              <h3>${esc(school.name)} Study Hub</h3>
+              <p class="muted-note" style="margin-top:8px;">Study.Hub never invents fake room layouts. Your school's full NCEA learning suite (all 67 NZQA subjects, 182 strand questions, 80 flashcards, 2026 exam timetable, and study groups) is ready right now.</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+                <a href="ncea-guide.html#timetable" class="btn btn-primary btn-sm">2026 Exam Timetable</a>
+                <a href="practice.html" class="btn btn-secondary btn-sm">Practice &amp; Flashcards</a>
+                <a href="mailto:averybeuth@gmail.com?subject=${mailSubj}" class="btn btn-ghost btn-sm">Submit Room Map</a>
+              </div>
+            </div>
+            <div class="card">
+              <span class="pill pill-a" style="margin-bottom:8px;">Fully Mapped Example</span>
+              <h3>Western Springs College / Ngā Puna o Waiōrea</h3>
+              <p class="muted-note" style="margin-top:8px;">Want to preview a fully mapped school directory? Switch to Western Springs College to browse all 63 verified learning spaces across Ken Havill Centre and Waiōrea Tari / Waioteao.</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="switchToWscwBtn" style="margin-top:14px;">Preview WSCW 63 Spaces</button>
+            </div>
           </div>`;
+        bindInlineSchoolSwitch();
         document.getElementById("switchToWscwBtn").addEventListener("click", () => {
           if (window.StudyHubStore) window.StudyHubStore.updateProfile({ schoolId: "wscw" });
           const sel = document.getElementById("globalSchoolSelect");
@@ -46,10 +90,10 @@
       const categories = Array.from(new Set(locations.map((l) => l.category))).sort();
 
       root.innerHTML = `
+        ${schoolSwitcherHtml}
         <div class="campus-finder-header">
           <div>
-            <span class="pill pill-accent">${esc(school.name)}</span>
-            <h2 class="section-heading" style="margin-top:8px;">School Space &amp; Room Finder (${locations.length} spaces)</h2>
+            <h2 class="section-heading">School Space &amp; Room Finder (${locations.length} verified spaces)</h2>
             <p class="muted-note">Search or filter learning spaces across School Spaces, Ken Havill Centre for Learning (Levels 1 to 3), and Waiōrea Tari / Waioteao (Levels 1 to 2).</p>
           </div>
         </div>
@@ -75,6 +119,7 @@
           <aside class="card campus-detail-card" id="campusDetailPanel" aria-live="polite"></aside>
         </div>
       `;
+      bindInlineSchoolSwitch();
 
       const searchEl = document.getElementById("campusSearch");
       const bldEl = document.getElementById("campusBuilding");

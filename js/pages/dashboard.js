@@ -71,6 +71,9 @@
         ? { href: "standard.html?code=" + encodeURIComponent(lastRecent.code), label: "Resume " + lastRecent.code }
         : { href: "practice.html?subject=math", label: "Start Practising" };
 
+      const streakInfo = store.getStudyStreak ? store.getStudyStreak() : { streakDays: 0, todayCount: 0, dailyGoal: 5 };
+      const streakBadge = streakInfo.streakDays > 0 ? `<span class="pill pill-a tabular">${streakInfo.streakDays}d streak</span>` : "";
+
       root.innerHTML = `
         <!-- Zone 1: Calm Hero Banner -->
         <section class="dash-hero">
@@ -78,6 +81,7 @@
             <div class="dash-hero-kicker">
               <span class="pill pill-accent">${esc(school.shortName || school.name)}</span>
               <span class="pill pill-level">${esc(lvlLabel)}</span>
+              ${streakBadge}
               ${nextExamBadge}
             </div>
             <h1>${displayName ? "Welcome back, " + esc(displayName) : "Study calm, study sharp."}</h1>
@@ -245,8 +249,8 @@
               </div>
               <div class="dash-progress-strip">
                 <div class="dash-stat-item">
-                  <span class="dash-stat-num tabular">${lessonsDone}</span>
-                  <span class="dash-stat-lbl">Lessons done</span>
+                  <span class="dash-stat-num tabular">${streakInfo.todayCount}/${streakInfo.dailyGoal}</span>
+                  <span class="dash-stat-lbl">Daily focus</span>
                 </div>
                 <div class="dash-stat-item">
                   <span class="dash-stat-num tabular">${attemptsArr.length}</span>
@@ -257,8 +261,8 @@
                   <span class="dash-stat-lbl">Accuracy</span>
                 </div>
                 <div class="dash-stat-item">
-                  <span class="dash-stat-num tabular">${prog.examHistory.length}</span>
-                  <span class="dash-stat-lbl">Exams sat</span>
+                  <span class="dash-stat-num tabular">${lessonsDone + prog.examHistory.length}</span>
+                  <span class="dash-stat-lbl">Lessons &amp; exams</span>
                 </div>
               </div>
             </div>

@@ -95,6 +95,27 @@
     }, duration || 2800);
   }
 
+  function buildSchoolOptionsHtml(selectedId) {
+    const schools = window.STUDYHUB_SCHOOLS ? Object.values(window.STUDYHUB_SCHOOLS) : [];
+    if (!schools.length) {
+      return `<option value="wscw">Western Springs College / Ngā Puna o Waiōrea</option><option value="general">All Aotearoa NZ Schools</option>`;
+    }
+    const byRegion = new Map();
+    schools.forEach((s) => {
+      if (!byRegion.has(s.region)) byRegion.set(s.region, []);
+      byRegion.get(s.region).push(s);
+    });
+    let html = "";
+    byRegion.forEach((list, reg) => {
+      html += `<optgroup label="${escapeHtml(reg)}">`;
+      list.forEach((s) => {
+        html += `<option value="${escapeHtml(s.id)}" ${selectedId === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`;
+      });
+      html += `</optgroup>`;
+    });
+    return html;
+  }
+
   function renderNavbar() {
     const mount = document.getElementById("appNavbar");
     if (!mount) return;
@@ -169,10 +190,9 @@
                   </div>
                 </div>
                 <div class="settings-group">
-                  <p class="settings-label">School Profile</p>
+                  <p class="settings-label">School Profile (16 NZ Schools)</p>
                   <select id="globalSchoolSelect" class="settings-select" aria-label="Select school">
-                    <option value="wscw" ${profile.schoolId === "wscw" ? "selected" : ""}>Western Springs College / Ngā Puna o Waiōrea</option>
-                    <option value="general" ${profile.schoolId === "general" ? "selected" : ""}>All Aotearoa NZ Schools</option>
+                    ${buildSchoolOptionsHtml(profile.schoolId)}
                   </select>
                 </div>
                 <div class="settings-group" style="margin-top:0.85rem; margin-bottom:0;">
@@ -377,7 +397,7 @@
       resultsEl.innerHTML = currentItems
         .map(
           (item, i) => `
-          <a href="${item.url}" class="search-result-row ${i === 0 ? "focused" : ""}" data-res-idx="${i}">
+          <a href="${item.url}" class="search-result-row ${i === 0 ? "focused" : ""}" data-res-idx="${i}" ${item.action ? `data-cmd-action="${escapeHtml(item.action)}"` : ""}>
             <div class="search-result-main">
               <div class="search-result-title">${escapeHtml(item.title)}</div>
               <div class="search-result-sub">${escapeHtml(item.subtitle)}</div>
@@ -389,6 +409,44 @@
           </a>`
         )
         .join("");
+
+      resultsEl.querySelectorAll("[data-cmd-action]").forEach((row) => {
+        row.addEventListener("click", (e) => {
+          e.preventDefault();
+          runSearchAction(row.dataset.cmdAction, row.getAttribute("href"));
+        });
+      });
+    }
+
+    function runSearchAction(action, fallbackUrl) {
+      closeSearch();
+      if (action === "open-ref") {
+        if (window.StudyHubOpenReference) window.StudyHubOpenReference("math");
+        return;
+      }
+      if (action === "toggle-theme" && window.StudyHubStore) {
+        const next = window.StudyHubStore.getTheme() === "dark" ? "light" : "dark";
+        window.StudyHubStore.setTheme(next);
+        showToast("Switched to " + (next === "dark" ? "Dark Navy" : "Light") + " theme");
+        return;
+      }
+      if (action === "open-auth") {
+        if (window.StudyHubOpenAuth) window.StudyHubOpenAuth("signin");
+        return;
+      }
+      if (action && action.startsWith("select-school:")) {
+        const sid = action.slice("select-school:".length);
+        if (window.StudyHubStore) window.StudyHubStore.updateProfile({ schoolId: sid });
+        const sel = document.getElementById("globalSchoolSelect");
+        if (sel) sel.value = sid;
+        document.dispatchEvent(new CustomEvent("studyhub:school-changed", { detail: { schoolId: sid } }));
+        showToast("School profile switched");
+        if (fallbackUrl && !window.location.pathname.endsWith("group-finder.html")) {
+          window.location.href = fallbackUrl;
+        }
+        return;
+      }
+      if (fallbackUrl && fallbackUrl !== "#") window.location.href = fallbackUrl;
     }
 
     function openSearch(initialQuery) {
@@ -429,6 +487,14 @@
         else closeSearch();
         return;
       }
+      if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "r") {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && overlay.hidden) {
+          e.preventDefault();
+          if (window.StudyHubOpenReference) window.StudyHubOpenReference();
+          return;
+        }
+      }
       if (overlay.hidden) return;
       if (e.key === "Escape") {
         closeSearch();
@@ -442,7 +508,9 @@
         updateFocusRow();
       } else if (e.key === "Enter" && currentItems[activeIdx]) {
         e.preventDefault();
-        window.location.href = currentItems[activeIdx].url;
+        const picked = currentItems[activeIdx];
+        if (picked.action) runSearchAction(picked.action, picked.url);
+        else window.location.href = picked.url;
       }
     });
 
@@ -852,8 +920,7 @@
                     <label class="field-group">
                       <span>School</span>
                       <select id="authRegSchool" class="select">
-                        <option value="wscw" selected>WSCW</option>
-                        <option value="general">All NZ Schools</option>
+                        ${buildSchoolOptionsHtml(store ? store.getProfile().schoolId : "wscw")}
                       </select>
                     </label>
                   </div>

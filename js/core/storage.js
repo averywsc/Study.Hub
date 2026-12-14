@@ -168,7 +168,30 @@
         timestamp: new Date().toISOString()
       });
       p.activityLog = p.activityLog.slice(0, 40);
+      if (!p.studyDays || typeof p.studyDays !== "object") p.studyDays = {};
+      const todayKey = new Date().toISOString().slice(0, 10);
+      p.studyDays[todayKey] = (p.studyDays[todayKey] || 0) + 1;
       this.saveProgress(p);
+    },
+
+    getStudyStreak() {
+      const p = this.getProgress();
+      const map = p.studyDays && typeof p.studyDays === "object" ? p.studyDays : {};
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const todayCount = map[todayKey] || 0;
+      let streakDays = 0;
+      const cursor = new Date();
+      if (!map[todayKey]) cursor.setDate(cursor.getDate() - 1);
+      while (true) {
+        const key = cursor.toISOString().slice(0, 10);
+        if (map[key] && map[key] > 0) {
+          streakDays++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return { streakDays, todayCount, dailyGoal: 5, activeDaysTotal: Object.keys(map).length };
     },
 
     toggleSavedStandard(code) {
